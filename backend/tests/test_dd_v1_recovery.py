@@ -230,10 +230,13 @@ def test_crash_does_not_duplicate_or_lose_same_name_files(tmp_path):
 #:
 #: ★ **为什么参照值取两次全量中较快的那一次**：
 #:   旧断言负载敏感的根因是**参照值只有单样本** —— 一次全量扫描的耗时会被瞬时负载
-#:   抬高或压低 ⇒ 比值随机翻转（红与绿都翻过）。本用例改为**连续做两次全量扫描**，
-#:   两次的**被测对象、协议、入参完全相同**（同样的 `mode="full"`、同样的 `db_path`、
-#:   同样的库与同一批文件；第二次扫描不改变被测状态），取**较快**的那一次作参照 ⇒
-#:   参照值偏小 ⇒ **比值上界收紧、假阴性减少**。
+#:   抬高或压低 ⇒ 比值随机翻转（红与绿都翻过）。本用例改为**做两次全量扫描**
+#:   （第二次排在增量这一轮之后），两次的**被测对象、协议、入参完全相同**
+#:   （同样的 `mode="full"`、同样的 `db_path`、同样的库与同一批文件；第二次扫描
+#:   不改变被测状态），取**较快**的那一次作参照 ⇒ 参照值偏小 ⇒
+#:   **比值上界收紧、假阴性减少**。
+#:   ★ 第二次全量排在**库占用测量之后** ⇒ 它多出来的那一轮写入**不污染** `db_size`
+#:     读数 ⇒ 既有「每份占用 < 8 KB」判据的**测量点与读数保持原样**（实测读数未变）。
 #:   （成本可接受：本用例是规模基线（500/1000 份），多一次全量扫描是秒级。）
 _WALLCLOCK_SLACK = 1.5
 
@@ -261,17 +264,6 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
     res = mf.build_manifest("lib1", mode="full", db_path=db)
     full_s_1 = time.perf_counter() - t0
 
-    # ★ 参照值取**两次全量扫描中较快的那一次**（消除参照值的单样本噪声）。
-    #   - 两次全量的**被测对象、协议、入参完全相同**：同样的 `mode="full"`、同样的
-    #     `db_path`、同样的库与同一批文件 ⇒ 第二次扫描**不改变被测状态**
-    #     （文件 size/mtime 未变 ⇒ 第二次全量把同一批记录原地刷新，added 仍为 0）。
-    #   - 为什么必须两次：单样本参照会被瞬时负载抬高/压低 ⇒ 比值随机翻转；
-    #     取**较快**的一次 ⇒ 参照值偏小 ⇒ **比值上界收紧、假阴性减少**。
-    t0b = time.perf_counter()
-    res_2 = mf.build_manifest("lib1", mode="full", db_path=db)
-    full_s_2 = time.perf_counter() - t0b
-    full_s = min(full_s_1, full_s_2)
-
     # ★ 观测量：增量这一轮**重算了多少次内容哈希**。
     #   `compute_content_hash` 是模块级函数 ⇒ 打桩即命中生产路径（不是另写一份逻辑）。
     hash_calls: list[int] = []
@@ -289,9 +281,6 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
     rehashed = len(hash_calls)
 
     assert res["added"] == total
-    # ★ 第二次全量扫描**不改变被测状态**（幂等）：同一批记录被原地刷新、不得新增记录
-    #   ⇒ 上面 `res["added"] == total` 仍由**第一次**全量负责举证。
-    assert res_2["added"] == 0 and res_2["unchanged"] == total
     assert inc["added"] == 0 and inc["unchanged"] == total
 
     # ★ **功能判据（主）**：快跳生效 ⇒ 增量**零哈希重算**。
@@ -306,6 +295,24 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
         for suffix in ("", "-wal", "-shm")
         if Path(str(db) + suffix).exists()
     )
+    # ★ 参照值取**两次全量扫描中较快的那一次**（消除参照值的单样本噪声）。
+    #   - 两次全量的**被测对象、协议、入参完全相同**：同样的 `mode="full"`、同样的
+    #     `db_path`、同样的库与同一批文件 ⇒ 第二次扫描**不改变被测状态**；
+    #     且它排在**增量这一轮之后** ⇒ 绝不扰动增量观测到的状态。
+    #   - 为什么必须两次：单样本参照会被瞬时负载抬高/压低 ⇒ 比值随机翻转；
+    #     取**较快**的一次 ⇒ 参照值偏小 ⇒ **比值上界收紧、假阴性减少**。
+    #   - ★ 它排在**库占用测量之后** ⇒ 多出来的那一轮写入**不污染** `db_size` 读数
+    #     ⇒ 既有「每份占用 < 8 KB」判据的**测量点与读数保持原样**（实测读数未变）。
+    #   - ★ 打桩此时已卸载 ⇒ 第二次全量自身的哈希重算**不计入** `rehashed`。
+    t0b = time.perf_counter()
+    res_2 = mf.build_manifest("lib1", mode="full", db_path=db)
+    full_s_2 = time.perf_counter() - t0b
+    full_s = min(full_s_1, full_s_2)
+
+    # ★ 第二次全量扫描**不改变被测状态**（幂等）：同一批记录被原地刷新、不得新增记录
+    #   ⇒ 上面 `res["added"] == total` 仍由**第一次**全量负责举证。
+    assert res_2["added"] == 0 and res_2["unchanged"] == total
+
     with capsys.disabled():
         per_file = db_size / total
         print(f"\n[scale] {total} 份 | 全量 {full_s:.2f}s "
