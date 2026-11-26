@@ -211,19 +211,31 @@ def test_crash_does_not_duplicate_or_lose_same_name_files(tmp_path):
 
 
 # ── 2. 规模基线（工程性能，非业务效果）─────────────────────────────────────
-#: 墙钟护栏的余量：增量扫描**不得比全量慢 3 倍以上**（只卡灾难性退化）。
+#: 墙钟护栏的余量：增量扫描**必须严格快于**全量的 `_WALLCLOCK_SLACK` 倍（只卡灾难性退化）。
 #:
-#: ★ **为什么取 3.0（可复算依据）**：
-#:   - 本用例同协议实测（Linux 沙箱；20 主体×25 份＝500 份，N=8 次）：增量/全量
-#:     ∈ [0.717, 0.973]（中位 0.808）；40 主体×25 份＝1000 份，N=8 次：∈ [0.608, 0.777]
-#:     （中位 0.712）⇒ 零余量的严格小于在**正常路径**上最多只剩 2.7% 余量。
-#:   - 独立复核席在同协议下登记过基座侧「增量慢于全量」的读数 ⇒ 该断言在**同侧同协议**下
-#:     **红与绿都翻转过** ⇒ 红不可作红灯依据、绿不可作绿灯依据。
-#:   - 3.0 远高于已观测到的比值区间（正常 ≤ 0.98；把快跳打断的变异实测 ≈ 1.03），
-#:     只在**增量整体退化成重扫**（灾难性退化）时才可能触发。
-#:   - ★ 这条**只是护栏**、**不是**本用例主判据；主判据是下面那条**功能判据**
-#:     （增量重算哈希次数 ＝ 0），它与机器负载**无关** ⇒ 机器再慢也不会翻红。
-_WALLCLOCK_SLACK = 3.0
+#: ★ **判据地位：墙钟是护栏（次判据），主判据是 `assert rehashed == 0`**：
+#:   主判据直接测「增量这一轮有没有重算内容哈希」⇒ 与机器负载**无关**、确定性成立；
+#:   墙钟只作**次判据**：把「增量整体退化成重扫」这类灾难性退化挡在门外。
+#:
+#: ★ **为什么从 3.0 收紧到 1.5（独立复核 BLOCKER-1）**：
+#:   独立复核（`evidence/REVIEW-fos-pr81-independent.md`）判定 **BLOCKER-1**：本 PR 曾把既有
+#:   断言 `assert inc_s < full_s` 放宽成 `assert inc_s <= full_s * 3.0` ⇒ 新接受的行为集合
+#:   **严格包含**旧的 ⇒ 存在「增量比全量慢 1～3 倍」这一状态，旧判据会红、新判据放行
+#:   ⇒ 属「改得更松」。复核给出的建议动作 ① 是「恢复为独立硬断言，**或以
+#:   `inc_s < full_s * 1.5` 之类的紧阈补回**」⇒ 本次返修取后者：阈值 **3.0 → 1.5**、
+#:   比较符 **`<=` → `<`**。
+#:   ⇒ 新接受集合是 3.0 倍版本接受集合的**真子集**（只更严、不更松）。
+#:   ★ 既有的 `assert rehashed == 0` **一字未动**、仍是主判据：变异测试检出率 100%
+#:     （旧墙钟断言仅 67%）。被测生产码 `dd_v1_manifest_service` **未被本 PR 改动**。
+#:
+#: ★ **为什么参照值取两次全量中较快的那一次**：
+#:   旧断言负载敏感的根因是**参照值只有单样本** —— 一次全量扫描的耗时会被瞬时负载
+#:   抬高或压低 ⇒ 比值随机翻转（红与绿都翻过）。本用例改为**连续做两次全量扫描**，
+#:   两次的**被测对象、协议、入参完全相同**（同样的 `mode="full"`、同样的 `db_path`、
+#:   同样的库与同一批文件；第二次扫描不改变被测状态），取**较快**的那一次作参照 ⇒
+#:   参照值偏小 ⇒ **比值上界收紧、假阴性减少**。
+#:   （成本可接受：本用例是规模基线（500/1000 份），多一次全量扫描是秒级。）
+_WALLCLOCK_SLACK = 1.5
 
 
 @pytest.mark.parametrize("n_subjects,n_files", [(20, 25), (40, 25)])
@@ -234,10 +246,11 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
     ★ 判据分两条（**自述与实现一致**）：
       1. **功能判据（主）**：增量这一轮**一次内容哈希都不许重算**
          （(size,mtime) 快跳生效）⇒ 与机器负载**无关**，确定性成立。
-      2. **墙钟护栏（次）**：增量不得比全量慢 ``_WALLCLOCK_SLACK`` 倍以上
+      2. **墙钟护栏（次）**：增量必须**严格快于**全量的 ``_WALLCLOCK_SLACK`` 倍
          ⇒ 只卡**灾难性退化**（增量整体退化成重扫），不卡机器性能差异。
-    ★ 墙钟**不作成败判据**：它在同侧同协议下红绿都翻转过（独立复核席登记），
-      红不可作红灯依据、绿不可作绿灯依据 ⇒ 墙钟只作记录与护栏。
+    ★ 墙钟是**护栏（次判据）**、不是主判据：主判据是第 1 条（与机器负载无关）。
+      阈值 1.5（由 3.0 收紧）与「参照值取两次全量的较快者」的理由，
+      见 ``_WALLCLOCK_SLACK`` 上方注释块（含独立复核 BLOCKER-1 的返修依据）。
     """
     root = _make_library(tmp_path, n_subjects, n_files)
     db = _db(tmp_path)
@@ -246,7 +259,18 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
 
     t0 = time.perf_counter()
     res = mf.build_manifest("lib1", mode="full", db_path=db)
-    full_s = time.perf_counter() - t0
+    full_s_1 = time.perf_counter() - t0
+
+    # ★ 参照值取**两次全量扫描中较快的那一次**（消除参照值的单样本噪声）。
+    #   - 两次全量的**被测对象、协议、入参完全相同**：同样的 `mode="full"`、同样的
+    #     `db_path`、同样的库与同一批文件 ⇒ 第二次扫描**不改变被测状态**
+    #     （文件 size/mtime 未变 ⇒ 第二次全量把同一批记录原地刷新，added 仍为 0）。
+    #   - 为什么必须两次：单样本参照会被瞬时负载抬高/压低 ⇒ 比值随机翻转；
+    #     取**较快**的一次 ⇒ 参照值偏小 ⇒ **比值上界收紧、假阴性减少**。
+    t0b = time.perf_counter()
+    res_2 = mf.build_manifest("lib1", mode="full", db_path=db)
+    full_s_2 = time.perf_counter() - t0b
+    full_s = min(full_s_1, full_s_2)
 
     # ★ 观测量：增量这一轮**重算了多少次内容哈希**。
     #   `compute_content_hash` 是模块级函数 ⇒ 打桩即命中生产路径（不是另写一份逻辑）。
@@ -265,6 +289,9 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
     rehashed = len(hash_calls)
 
     assert res["added"] == total
+    # ★ 第二次全量扫描**不改变被测状态**（幂等）：同一批记录被原地刷新、不得新增记录
+    #   ⇒ 上面 `res["added"] == total` 仍由**第一次**全量负责举证。
+    assert res_2["added"] == 0 and res_2["unchanged"] == total
     assert inc["added"] == 0 and inc["unchanged"] == total
 
     # ★ **功能判据（主）**：快跳生效 ⇒ 增量**零哈希重算**。
@@ -282,15 +309,18 @@ def test_scale_baseline(tmp_path, n_subjects, n_files, capsys, monkeypatch):
     with capsys.disabled():
         per_file = db_size / total
         print(f"\n[scale] {total} 份 | 全量 {full_s:.2f}s "
-              f"({total / max(full_s, 1e-6):.0f} 份/s) | "
+              f"(两次 {full_s_1:.2f}s/{full_s_2:.2f}s 取较快者，"
+              f"{total / max(full_s, 1e-6):.0f} 份/s) | "
               f"增量 {inc_s:.2f}s ({total / max(inc_s, 1e-6):.0f} 份/s，"
               f"比值 {inc_s / max(full_s, 1e-9):.2f}×，重算哈希 {rehashed} 次) | "
               f"库 {db_size / 1024:.0f} KB ({per_file:.0f} B/份) | "
               f"外推 1万份≈{per_file * 10000 / 1024 / 1024:.0f} MB, "
               f"10万份≈{per_file * 100000 / 1024 / 1024:.0f} MB")
 
-    # 墙钟护栏（次）：只卡灾难性退化，不卡机器性能差异（余量与依据见 _WALLCLOCK_SLACK）。
-    assert inc_s <= full_s * _WALLCLOCK_SLACK, \
+    # 墙钟护栏（次）：只卡灾难性退化，不卡机器性能差异（阈值与依据见 _WALLCLOCK_SLACK）。
+    # ★ 阈值 1.5 + **严格小于**：由独立复核 BLOCKER-1 的建议动作 ① 定档
+    #   （此前放宽到 3.0 且用 `<=`）⇒ 新接受集合 ⊊ 3.0 倍版本的接受集合（只更严、不更松）。
+    assert inc_s < full_s * _WALLCLOCK_SLACK, \
         f"增量扫描比全量慢 {inc_s / max(full_s, 1e-9):.2f} 倍（size+mtime 快跳整体失效？）"
     # 每份记录的库占用上限。实测约 4.7 KB/份（64B content_hash + 32B file_id +
     # 多列路径/时间 + 3 个索引），外推 10 万份约 470 MB；超过 8 KB/份说明
