@@ -1,0 +1,1058 @@
+{
+ "schema": "clear07_api_facts.v1",
+ "note": "本文件是从 GitHub REST API 原始返回里**蒸馏**的事实字段（不含 PR/Issue 正文，避免把本机路径与业务内容带进公开仓）；原始返回留在本机 artifacts 目录，sha256 见 raw_sha256。",
+ "prs": {
+  "#72": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T07:32:01Z",
+   "merge_commit_sha": "1feec8653fd0c3cbacee02362e53b17dba76c8a6",
+   "head_sha": "332cafca2e31f2791b4c000fba1b978bfc5f3f4a",
+   "head_ref": "feat/71-wp00",
+   "base_sha": "a6bf51504a9da3acf533547d27293dbcc0ddfcbd",
+   "base_ref": "master",
+   "commits": 3,
+   "additions": 157,
+   "deletions": 0,
+   "changed_files": 6,
+   "created_at": "2026-10-16T05:39:56Z",
+   "updated_at": "2026-10-16T07:32:01Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/72",
+   "title": "docs(dd-v1-fos71): WP00 接管与事实底座（#71）"
+  },
+  "#74": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T07:32:24Z",
+   "merge_commit_sha": "cf12d22b3bed6c50b4f125281e400f8790c1f39f",
+   "head_sha": "9c1f9bcd32d08c6dcfc7a8b27ae83ebb0199fcd8",
+   "head_ref": "feat/71-wp01",
+   "base_sha": "1feec8653fd0c3cbacee02362e53b17dba76c8a6",
+   "base_ref": "master",
+   "commits": 11,
+   "additions": 1424,
+   "deletions": 0,
+   "changed_files": 36,
+   "created_at": "2026-10-16T05:59:12Z",
+   "updated_at": "2026-10-16T07:32:25Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/74",
+   "title": "feat(dd-v1-fos71): WP01 模型调用 Spike — Agent 结果契约 v1 + Codex/MiniMax 实测 + DeepSeek Harness UNAVAILABLE（#71）"
+  },
+  "#75": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T07:32:45Z",
+   "merge_commit_sha": "6b242fda911c34279608eb87cfb06a58e4e34aab",
+   "head_sha": "8386068d73b1a86714c4dfcdfef440c54ab7d5c1",
+   "head_ref": "feat/71-wp02",
+   "base_sha": "1feec8653fd0c3cbacee02362e53b17dba76c8a6",
+   "base_ref": "master",
+   "commits": 15,
+   "additions": 1921,
+   "deletions": 0,
+   "changed_files": 41,
+   "created_at": "2026-10-16T06:23:45Z",
+   "updated_at": "2026-10-16T07:32:45Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/75",
+   "title": "docs(dd-v1-fos71): WP02 Goal Contract/Spec 冻结（SCP v3.8 L1）（#71）"
+  },
+  "#76": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T07:32:58Z",
+   "merge_commit_sha": "f61e7698ecadb3b24b59616c15f1e0e6b607c917",
+   "head_sha": "8635d39c65b31198cb749a74f59c68dc55f853f0",
+   "head_ref": "feat/71-wp03",
+   "base_sha": "6b242fda911c34279608eb87cfb06a58e4e34aab",
+   "base_ref": "master",
+   "commits": 9,
+   "additions": 1810,
+   "deletions": 4,
+   "changed_files": 29,
+   "created_at": "2026-10-16T06:41:30Z",
+   "updated_at": "2026-10-16T07:32:58Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/76",
+   "title": "feat(dd-v1-fos71): WP03 Agent Adapter 与受控工具（Codex / MiniMax AUX / 人工交换 / DeepSeek 桩 BLOCKED）（#71）"
+  },
+  "#77": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T07:38:43Z",
+   "merge_commit_sha": "09ede6fe0ca61c32b3ab3df9ca811af2f2632910",
+   "head_sha": "f3b67333ae21da9026f09b807d61d227ccb80639",
+   "head_ref": "feat/71-wp04",
+   "base_sha": "f61e7698ecadb3b24b59616c15f1e0e6b607c917",
+   "base_ref": "master",
+   "commits": 9,
+   "additions": 1779,
+   "deletions": 11,
+   "changed_files": 26,
+   "created_at": "2026-10-16T07:20:31Z",
+   "updated_at": "2026-10-16T07:38:43Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/77",
+   "title": "[#71 WP04] 语义理解 + 只读最小证据检索 + 确定性语义校验（合成 fixture；Gold/真实材料 BLOCKED 桩）"
+  },
+  "#78": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T08:06:38Z",
+   "merge_commit_sha": "a58d86571e3ca64bc77f1aee403f2ac170b79b73",
+   "head_sha": "c08e58735d4ce45b4ab351103efe68b2c8628379",
+   "head_ref": "feat/71-local-dsh",
+   "base_sha": "09ede6fe0ca61c32b3ab3df9ca811af2f2632910",
+   "base_ref": "master",
+   "commits": 3,
+   "additions": 957,
+   "deletions": 25,
+   "changed_files": 6,
+   "created_at": "2026-10-16T07:40:51Z",
+   "updated_at": "2026-10-16T08:06:38Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/78",
+   "title": "[#71] 本地 opt-in 运行器：DeepSeek Harness 主力 adapter + 真实材料 opt-in + 本地 Gold 评分 + 团队手册"
+  },
+  "#79": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-16T08:22:48Z",
+   "merge_commit_sha": "a7a7e24977eeb40b62e1b34d39d9d4a58dadd28d",
+   "head_sha": "44556bc63c45a8e50f0d14d14fe8cb0b673d4f5b",
+   "head_ref": "docs/71-runbook-first-run",
+   "base_sha": "a58d86571e3ca64bc77f1aee403f2ac170b79b73",
+   "base_ref": "master",
+   "commits": 1,
+   "additions": 31,
+   "deletions": 3,
+   "changed_files": 2,
+   "created_at": "2026-10-16T08:07:58Z",
+   "updated_at": "2026-10-16T08:22:48Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/79",
+   "title": "[#71] 手册：填入 a58d865 + 必做的合成样例首跑；--dsh-config 帮助文字修正"
+  },
+  "#80": {
+   "state": "open",
+   "draft": true,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "d5531f993595fa6d9cb920bd79e653b21edb52d8",
+   "head_sha": "e5afcda9603a05050009802b5bf7be56a95161af",
+   "head_ref": "spec/71-ddv1-real-engine-integration-20261021",
+   "base_sha": "d9bd8e89c1a35aa7f27893bfcd84be4713cf27d2",
+   "base_ref": "master",
+   "commits": 7,
+   "additions": 131,
+   "deletions": 190,
+   "changed_files": 17,
+   "created_at": "2026-10-21T12:37:57Z",
+   "updated_at": "2026-10-23T11:01:20Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/80",
+   "title": "docs(#71): DD-V1 真FOS引擎接线SCP v3.8施工包｜双进度条与独立监工"
+  },
+  "#81": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "617f8f7f37b8edef07cfe62a6cf7f641b8aded8d",
+   "head_sha": "b6be6613f68c9e712f8993455dd33bf94b2becf1",
+   "head_ref": "feat/71-player2-p0-fix-20261023",
+   "base_sha": "3781311c4b1157c68a0f891506b7c33ab327f7c4",
+   "base_ref": "master",
+   "commits": 40,
+   "additions": 16265,
+   "deletions": 240,
+   "changed_files": 76,
+   "created_at": "2026-10-23T05:11:46Z",
+   "updated_at": "2026-11-26T15:56:42Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/81",
+   "title": "[fix][#71] 考生2 P0：材料类型统一到权威 10 类 + 正式入口修复 + 空候选六态"
+  },
+  "#82": {
+   "state": "closed",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "0e4512e216cb1bb29ccffe5f36ccafe130e2cc93",
+   "head_sha": "bd4144641b260447abf0b57a199a5e301a58a414",
+   "head_ref": "fix/71-ci-ocr-toolchain-20261023",
+   "base_sha": "d9bd8e89c1a35aa7f27893bfcd84be4713cf27d2",
+   "base_ref": "master",
+   "commits": 5,
+   "additions": 2651,
+   "deletions": 241,
+   "changed_files": 32,
+   "created_at": "2026-10-23T10:18:43Z",
+   "updated_at": "2026-11-26T15:02:54Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/82",
+   "title": "fix(#71) CI：补齐 OCR 运行环境（tesseract + 中文字体）· 保留完整测试不制造假绿"
+  },
+  "#83": {
+   "state": "closed",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": null,
+   "head_sha": "6afe3ee06b918970d1e25d8d31af88724b694c30",
+   "head_ref": "fix/71-g5-mixed-type-packaging-20261023",
+   "base_sha": "d1ebe3392fb20f04c2d0ecb00bbe639804187ac2",
+   "base_ref": "feat/71-player2-p0-fix-20261023",
+   "commits": 5,
+   "additions": 710,
+   "deletions": 225,
+   "changed_files": 19,
+   "created_at": "2026-10-23T10:20:53Z",
+   "updated_at": "2026-11-26T15:03:02Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/83",
+   "title": "fix(#71) G5：组包链不再按「整段的类型归属」给材料定类型 · 材料自身类型驱动披露闸"
+  },
+  "#86": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "b2370e9ba33019d9c47375f99a4a7602300bef8e",
+   "head_sha": "bf68cf94c2744624445b6ea992e41fc3f0b1b78e",
+   "head_ref": "feat/71-ddv1-exam-v1-20261028",
+   "base_sha": "abc462747e99171415dc405e735773fd9d1335d1",
+   "base_ref": "feat/71-player2-p0-fix-20261023",
+   "commits": 57,
+   "additions": 20527,
+   "deletions": 191,
+   "changed_files": 180,
+   "created_at": "2026-10-28T17:29:21Z",
+   "updated_at": "2026-10-31T16:21:59Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/86",
+   "title": "feat(dd-v1): 真实考试能力 —— 考场预检 / 题目理解 / 主体与候选 / 机器答卷与 0—100 评分 / Windows 交接"
+  },
+  "#87": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "10f466ff74b30f32d5456d9c9d4a09445d8b8f8d",
+   "head_sha": "7c5499f3164d064586e4180fc98699565cf06faa",
+   "head_ref": "feat/dd-v1-auto-test-harness-20261030",
+   "base_sha": "3781311c4b1157c68a0f891506b7c33ab327f7c4",
+   "base_ref": "master",
+   "commits": 128,
+   "additions": 82883,
+   "deletions": 443,
+   "changed_files": 433,
+   "created_at": "2026-10-30T10:29:07Z",
+   "updated_at": "2026-11-01T05:18:22Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/87",
+   "title": "feat(dd-v1): 自动考试体系重建 —— 考试台 + 三层自动考试 + 冻结门禁（DD-V1 施工令）"
+  },
+  "#88": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-10-31T13:18:48Z",
+   "merge_commit_sha": "5c7db67fa2d208dcbc785ae769a90d31dfbfdfc4",
+   "head_sha": "630899a4470e72778c0e4d941566619ed2fb42bc",
+   "head_ref": "feat/dd-v1-gate-participation-20261030",
+   "base_sha": "934ec95c2624aae6e206c3b655dbea61a72fd677",
+   "base_ref": "feat/dd-v1-auto-test-harness-20261030",
+   "commits": 2,
+   "additions": 5952,
+   "deletions": 3,
+   "changed_files": 8,
+   "created_at": "2026-10-30T13:41:16Z",
+   "updated_at": "2026-10-31T13:18:49Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/88",
+   "title": "fix(dd-v1): dsh 受控凭证通道的 CLI 可达性 ＋ ★ stdout 脱敏补注入值（真实泄漏路径）"
+  },
+  "#89": {
+   "state": "open",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "6231de45e37722513e7701f30a01a779c4cc90b0",
+   "head_sha": "ea09189a0967e4ca1fb5cc89fc508b85031ac120",
+   "head_ref": "feat/dd-v1-g8-participation-gate-20261102",
+   "base_sha": "3781311c4b1157c68a0f891506b7c33ab327f7c4",
+   "base_ref": "master",
+   "commits": 3,
+   "additions": 895,
+   "deletions": 0,
+   "changed_files": 8,
+   "created_at": "2026-11-02T13:29:39Z",
+   "updated_at": "2026-11-02T23:31:33Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/89",
+   "title": "feat(dd-v1): G8 真实模型参与门禁 + 阈值 frozen_at 冻结元数据（先只加门，不改阈值/不改既有评分）"
+  },
+  "#90": {
+   "state": "closed",
+   "draft": false,
+   "merged": false,
+   "merged_at": null,
+   "merge_commit_sha": "2f767174a61d890918ea2dd59432955aee672ef2",
+   "head_sha": "7b4272bb24ada1995d2aa3a11b02a3bbe32b4ff3",
+   "head_ref": "feat/dd-v1-claims-guard-20261102",
+   "base_sha": "cf4a7fd1dcfcda65f6604daffaaddae23f9f174e",
+   "base_ref": "feat/dd-v1-g8-participation-gate-20261102",
+   "commits": 2,
+   "additions": 540,
+   "deletions": 6,
+   "changed_files": 6,
+   "created_at": "2026-11-02T13:37:37Z",
+   "updated_at": "2026-11-02T18:10:38Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/90",
+   "title": "feat(dd-v1): 「声称 ↔ 实现」机读守卫（虚假 PASS 变红灯；「独立人工 Gold」缺口可机读关闭）"
+  },
+  "#92": {
+   "state": "closed",
+   "draft": false,
+   "merged": true,
+   "merged_at": "2026-11-13T04:32:11Z",
+   "merge_commit_sha": "f6c57e514ac1d117c8ff2559156c747a4a1ff1cb",
+   "head_sha": "16cdd522d3deff47cac8e24955e92f0cb23ad02c",
+   "head_ref": "fix/dd-v1-ci-ocr-system-deps-20261113",
+   "base_sha": "3781311c4b1157c68a0f891506b7c33ab327f7c4",
+   "base_ref": "master",
+   "commits": 1,
+   "additions": 22,
+   "deletions": 0,
+   "changed_files": 1,
+   "created_at": "2026-11-13T02:41:30Z",
+   "updated_at": "2026-11-13T04:32:11Z",
+   "url": "https://github.com/bog5d/cangjie-fos/pull/92",
+   "title": "fix(ci): 为DD-V1真实OCR测试补齐tesseract中文语言包及字体（不降门槛）"
+  }
+ },
+ "issues": {
+  "#71": {
+   "state": "open",
+   "created_at": "2026-10-16T04:29:02Z",
+   "updated_at": "2026-10-22T12:41:23Z",
+   "url": "https://github.com/bog5d/cangjie-fos/issues/71",
+   "title": "[DD-V1][SCP v3.8][P0] Agent-native语义判断（Codex/DeepSeek Harness）+ 三考生Gold Set测评｜开发唯一写入Gate",
+   "comments": 5
+  },
+  "#73": {
+   "state": "open",
+   "created_at": "2026-10-16T05:44:52Z",
+   "updated_at": "2026-10-16T05:44:52Z",
+   "url": "https://github.com/bog5d/cangjie-fos/issues/73",
+   "title": "[test][DD-V1] test_absent_docling_is_detected 非封闭：装了 docling extra 时必然失败",
+   "comments": 0
+  },
+  "#85": {
+   "state": "open",
+   "created_at": "2026-10-28T12:14:30Z",
+   "updated_at": "2026-10-28T12:14:30Z",
+   "url": "https://github.com/bog5d/cangjie-fos/issues/85",
+   "title": "[DD-V1][永久验收红线] 自动组包每版必须对照历史人工交付包逐题评分，0分也要出分",
+   "comments": 0
+  },
+  "#91": {
+   "state": "open",
+   "created_at": "2026-11-13T02:40:34Z",
+   "updated_at": "2026-11-13T02:46:54Z",
+   "url": "https://github.com/bog5d/cangjie-fos/issues/91",
+   "title": "[S4自动验收阻塞][CI修复] OCR系统依赖缺失导致10项测试失败，恢复真实门禁",
+   "comments": 1
+  }
+ },
+ "branch_vs_master": {
+  "docs/71-runbook-first-run": {
+   "sha": "44556bc63c45",
+   "vs_master": "ahead",
+   "ahead_by": 36,
+   "behind_by": 0
+  },
+  "feat/71-a0-baseline-trace": {
+   "sha": "e41414a642fb",
+   "vs_master": "ahead",
+   "ahead_by": 25,
+   "behind_by": 0
+  },
+  "feat/71-a1-wiring": {
+   "sha": "f21a5a3e3e75",
+   "vs_master": "ahead",
+   "ahead_by": 33,
+   "behind_by": 0
+  },
+  "feat/71-a2-judgment-data": {
+   "sha": "d15326bcf7a2",
+   "vs_master": "diverged",
+   "ahead_by": 32,
+   "behind_by": 1
+  },
+  "feat/71-a3-closeout": {
+   "sha": "90b1676a0bb0",
+   "vs_master": "ahead",
+   "ahead_by": 16,
+   "behind_by": 0
+  },
+  "feat/71-a3-f1-conflict-scope": {
+   "sha": "2ab57d34480a",
+   "vs_master": "ahead",
+   "ahead_by": 12,
+   "behind_by": 0
+  },
+  "feat/71-a3-f2-subject-scope-redact": {
+   "sha": "39a1bc9a002b",
+   "vs_master": "ahead",
+   "ahead_by": 7,
+   "behind_by": 0
+  },
+  "feat/71-a3-packaging": {
+   "sha": "c44700f0f3f0",
+   "vs_master": "ahead",
+   "ahead_by": 30,
+   "behind_by": 0
+  },
+  "feat/71-a3-redact": {
+   "sha": "884be64121d5",
+   "vs_master": "ahead",
+   "ahead_by": 14,
+   "behind_by": 0
+  },
+  "feat/71-a4-blind-exam": {
+   "sha": "3b633640c364",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 2
+  },
+  "feat/71-a5-closeout": {
+   "sha": "78db9e98dc95",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 7
+  },
+  "feat/71-ddv1-exam-v1-20261028": {
+   "sha": "bf68cf94c274",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 95
+  },
+  "feat/71-ddv1-p0-fix-20261030": {
+   "sha": "bf68cf94c274",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 95
+  },
+  "feat/71-local-dsh": {
+   "sha": "c08e58735d4c",
+   "vs_master": "ahead",
+   "ahead_by": 38,
+   "behind_by": 0
+  },
+  "feat/71-minor4-fixture-gate": {
+   "sha": "4ee1f4786fc9",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 3
+  },
+  "feat/71-player2-p0-fix-20261023": {
+   "sha": "b6be6613f68c",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 40
+  },
+  "feat/71-player2-r2-wp1-period-semantics": {
+   "sha": "32af192c6281",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 13
+  },
+  "feat/71-wp-r1": {
+   "sha": "6229d92e49d6",
+   "vs_master": "diverged",
+   "ahead_by": 35,
+   "behind_by": 5
+  },
+  "feat/71-wp00": {
+   "sha": "332cafca2e31",
+   "vs_master": "ahead",
+   "ahead_by": 79,
+   "behind_by": 0
+  },
+  "feat/71-wp01": {
+   "sha": "9c1f9bcd32d0",
+   "vs_master": "ahead",
+   "ahead_by": 68,
+   "behind_by": 0
+  },
+  "feat/71-wp02": {
+   "sha": "8386068d73b1",
+   "vs_master": "ahead",
+   "ahead_by": 64,
+   "behind_by": 0
+  },
+  "feat/71-wp03": {
+   "sha": "8635d39c65b3",
+   "vs_master": "ahead",
+   "ahead_by": 55,
+   "behind_by": 0
+  },
+  "feat/71-wp04": {
+   "sha": "f3b67333ae21",
+   "vs_master": "ahead",
+   "ahead_by": 46,
+   "behind_by": 0
+  },
+  "feat/dd-v1-auto-test-harness-20261030": {
+   "sha": "7c5499f3164d",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 128
+  },
+  "feat/dd-v1-claims-guard-20261102": {
+   "sha": "7b4272bb24ad",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 3
+  },
+  "feat/dd-v1-dsh-env-cli-20261030": {
+   "sha": "630899a4470e",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 118
+  },
+  "feat/dd-v1-g8-participation-gate-20261102": {
+   "sha": "ea09189a0967",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 3
+  },
+  "feat/dd-v1-gate-participation-20261030": {
+   "sha": "630899a4470e",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 118
+  },
+  "feat/dd-v1-manifest-wp1": {
+   "sha": "f0a646279b00",
+   "vs_master": "diverged",
+   "ahead_by": 86,
+   "behind_by": 11
+  },
+  "feat/dd-v1-teamchannel-wp7": {
+   "sha": "ed5e7de4cda1",
+   "vs_master": "diverged",
+   "ahead_by": 85,
+   "behind_by": 5
+  },
+  "feat/dd-v1-wp8": {
+   "sha": "5b57c7398cbc",
+   "vs_master": "diverged",
+   "ahead_by": 84,
+   "behind_by": 1
+  },
+  "fix/71-ci-ocr-toolchain-20261023": {
+   "sha": "bd4144641b26",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 5
+  },
+  "fix/71-g5-mixed-type-packaging-20261023": {
+   "sha": "6afe3ee06b91",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 6
+  },
+  "fix/dd-v1-ci-ocr-system-deps-20261113": {
+   "sha": "16cdd522d3de",
+   "vs_master": "diverged",
+   "ahead_by": 1,
+   "behind_by": 1
+  },
+  "monitor/fos71-player2-p0-fix": {
+   "sha": "5568b3b1e2bc",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 617
+  },
+  "spec/71-ddv1-real-engine-integration-20261021": {
+   "sha": "e5afcda9603a",
+   "vs_master": "diverged",
+   "ahead_by": 3,
+   "behind_by": 7
+  }
+ },
+ "raw_sha256": [
+  {
+   "file": "branch-inheritance.json",
+   "sha256": "5a42e2905ef4b537a06a55af14aa00b42edf2272af65fde2ad0fdc97043113ae",
+   "bytes": 6823
+  },
+  {
+   "file": "branch-vs-master.json",
+   "sha256": "68efc5d08ab02141fd74d234b8c8b40f9f6dfc7275f84c98606187fcf8cfc31a",
+   "bytes": 4759
+  },
+  {
+   "file": "docs__71-runbook-first-run.json",
+   "sha256": "94f7a39781a7da8fdde57f76a0b285161d867954ca2e355c95c29dcb86e60b99",
+   "bytes": 2013738
+  },
+  {
+   "file": "feat__71-a0-baseline-trace.json",
+   "sha256": "36b2234f49201f164898c3999d4937035085967e604ea3f1959de471d6f2ab90",
+   "bytes": 1971653
+  },
+  {
+   "file": "feat__71-a1-wiring.json",
+   "sha256": "8abd6303c60e1d452d4e274e4d7ffc85df5bba4dc753ba24bec11175943f1c53",
+   "bytes": 2001005
+  },
+  {
+   "file": "feat__71-a2-judgment-data.json",
+   "sha256": "38711a4e0aca8c28b95cda13950b7fabee7d0ab3c31b4647ba8704b4b5884426",
+   "bytes": 1998044
+  },
+  {
+   "file": "feat__71-a3-closeout.json",
+   "sha256": "2d2acf35ab1d93cd341f3e67776ebcdc2738409eeefb26f024ec57b029d56363",
+   "bytes": 1937916
+  },
+  {
+   "file": "feat__71-a3-f1-conflict-scope.json",
+   "sha256": "a1c81b42588541e89cc1a681f8a4e5b8f4b63f5a4909a092078657253e9db674",
+   "bytes": 1917200
+  },
+  {
+   "file": "feat__71-a3-f2-subject-scope-redact.json",
+   "sha256": "b5794df903ae9d1c8d6388b251ed09e4ec61206662a8041baba44683a042d2d5",
+   "bytes": 1892556
+  },
+  {
+   "file": "feat__71-a3-packaging.json",
+   "sha256": "e24630eba2243d32f33571432d4a8bd2257cadad77a6dfa2f0f6b0764b3ab6de",
+   "bytes": 1990285
+  },
+  {
+   "file": "feat__71-a3-redact.json",
+   "sha256": "a8dd749a54bf4c96b512506361ff91ad6e30ab7f99d56d14a3c0ca8573b9b999",
+   "bytes": 1926458
+  },
+  {
+   "file": "feat__71-a4-blind-exam.json",
+   "sha256": "c077db345d9c77869faf8cc77b45369029ea9f23528ac16e8bc201ee2bad2e29",
+   "bytes": 1886378
+  },
+  {
+   "file": "feat__71-a5-closeout.json",
+   "sha256": "d5f5fbcbc0cba52d5a5793d01e87df1be8691ff4ff047893ee80d944b49baef9",
+   "bytes": 1881975
+  },
+  {
+   "file": "feat__71-ddv1-exam-v1-20261028.json",
+   "sha256": "256aee3654044c039fbeca60ae8aa41987937dd13e4df35fb869b147b0e7b882",
+   "bytes": 1327680
+  },
+  {
+   "file": "feat__71-ddv1-p0-fix-20261030.json",
+   "sha256": "256aee3654044c039fbeca60ae8aa41987937dd13e4df35fb869b147b0e7b882",
+   "bytes": 1327680
+  },
+  {
+   "file": "feat__71-local-dsh.json",
+   "sha256": "885d60417d410b38630ae831598adbbf5b8d20e8f7de58d7e944ff92e11ce652",
+   "bytes": 2022983
+  },
+  {
+   "file": "feat__71-minor4-fixture-gate.json",
+   "sha256": "662ba01f6be3f4ec3e817a2aef9aa8365b2d9cf3ecbaa45d0694c24be2edee58",
+   "bytes": 1886137
+  },
+  {
+   "file": "feat__71-player2-p0-fix-20261023.json",
+   "sha256": "0d61be13e77280e146151f3e93108c68b9dfe5a190b332c4d82e4ec283aeaa7b",
+   "bytes": 1744926
+  },
+  {
+   "file": "feat__71-player2-r2-wp1-period-semantics.json",
+   "sha256": "25d275fa6b6a9a95f6632edcd5b126565df06c991e6a6fd69f736b977f8039ef",
+   "bytes": 1839977
+  },
+  {
+   "file": "feat__71-wp-r1.json",
+   "sha256": "f759bfc2a8cb15b812f75a6ea830e6b79551146b98ccd230a5f259c60a909393",
+   "bytes": 2009925
+  },
+  {
+   "file": "feat__71-wp00.json",
+   "sha256": "5f939f45a68a143119cf51ca25abcdc63ace1b4c6c446f829547d8d2d1460483",
+   "bytes": 2183417
+  },
+  {
+   "file": "feat__71-wp01.json",
+   "sha256": "9dd862f422886a95229b88ae86d81bc964a5307ba0139e64b729da1320b1c808",
+   "bytes": 2142590
+  },
+  {
+   "file": "feat__71-wp02.json",
+   "sha256": "e80ba58d56aac4b37bbadf03f517af15dcfad8173a096b0bd4f04cee5190b3f5",
+   "bytes": 2127689
+  },
+  {
+   "file": "feat__71-wp03.json",
+   "sha256": "3b0dd0b49dacd2864f3fe85f09fb060108413612461ea618e51bdf9e171e36d4",
+   "bytes": 2094250
+  },
+  {
+   "file": "feat__71-wp04.json",
+   "sha256": "168d8524294b002ea22cd6749331c450f9c2475d9374645ddd42cb75646b24c1",
+   "bytes": 2060886
+  },
+  {
+   "file": "feat__dd-v1-auto-test-harness-20261030.json",
+   "sha256": "69aa41d79103713f062414604571d80d574c7d84a1920a833a2491a97ba43de2",
+   "bytes": 12363
+  },
+  {
+   "file": "feat__dd-v1-claims-guard-20261102.json",
+   "sha256": "c07daebf02593dff659281a79b5d50d0cdf5348708495cbf5d2197bc818aabba",
+   "bytes": 1882104
+  },
+  {
+   "file": "feat__dd-v1-dsh-env-cli-20261030.json",
+   "sha256": "768f032ff00d8859313a5c01fa96a5e3cd6a9d968c345d7cc5ff0263bda11576",
+   "bytes": 1110893
+  },
+  {
+   "file": "feat__dd-v1-g8-participation-gate-20261102.json",
+   "sha256": "a771c512bb3e4429105fae9f6e491b6af34b7498695e2ac3c063c4fcda763491",
+   "bytes": 1883366
+  },
+  {
+   "file": "feat__dd-v1-gate-participation-20261030.json",
+   "sha256": "768f032ff00d8859313a5c01fa96a5e3cd6a9d968c345d7cc5ff0263bda11576",
+   "bytes": 1110893
+  },
+  {
+   "file": "feat__dd-v1-manifest-wp1.json",
+   "sha256": "c3553157d6f1ea85e0cf773775cf8d96f91c7296d8955627f01f49458b8811a9",
+   "bytes": 2248914
+  },
+  {
+   "file": "feat__dd-v1-teamchannel-wp7.json",
+   "sha256": "5be5d98dc7f474f619b1ac23391428c02564baae408b012f17a5aa747e0d4b11",
+   "bytes": 2246497
+  },
+  {
+   "file": "feat__dd-v1-wp8.json",
+   "sha256": "1caabb27de3e657dcd38f799ee860fb208177e53f628166e10e842d2dce8ab2d",
+   "bytes": 2237657
+  },
+  {
+   "file": "fix__71-ci-ocr-toolchain-20261023.json",
+   "sha256": "c740b54532eb6e6bcdccc2fd40cf9fb719caafc945b3b8ebdcd1efddd5579cee",
+   "bytes": 1882548
+  },
+  {
+   "file": "fix__71-g5-mixed-type-packaging-20261023.json",
+   "sha256": "1e3d026b840bc3278d19da544630537c3cf25e86b48059efbc6b6cd6833cc651",
+   "bytes": 1884260
+  },
+  {
+   "file": "fix__dd-v1-ci-ocr-system-deps-20261113.json",
+   "sha256": "817acf51238bd0772dc7e265f794321ff3654a230798cd24d528c0515bbfb591",
+   "bytes": 1881721
+  },
+  {
+   "file": "master__docs__71-runbook-first-run.json",
+   "sha256": "a70dc2972b8eb9bfb9ba16314a2f234a154fdd7d0e3b40f12241221171f79567",
+   "bytes": 1352508
+  },
+  {
+   "file": "master__feat__71-a0-baseline-trace.json",
+   "sha256": "82b7ba7db14715eb8ac374f66102ad9dcc24ffe17a51f5bcec84e90afe3afbd4",
+   "bytes": 1325934
+  },
+  {
+   "file": "master__feat__71-a1-wiring.json",
+   "sha256": "117b82fe41b660aebad15a218d88e165ff5dd352f547115063ffd560915cbc0e",
+   "bytes": 1334582
+  },
+  {
+   "file": "master__feat__71-a2-judgment-data.json",
+   "sha256": "c22c2116853c7f3fb57bcb9b428bb112607042358bb5db82ac9a716e614e698b",
+   "bytes": 1015886
+  },
+  {
+   "file": "master__feat__71-a3-closeout.json",
+   "sha256": "204feda0c23113f8f9fda7e6445eea37ac2db7daf38657943743d9d395c41c13",
+   "bytes": 519002
+  },
+  {
+   "file": "master__feat__71-a3-f1-conflict-scope.json",
+   "sha256": "a9bfd48bb82011eca574421222900fe5c05977afbf384811619746fe37219e5f",
+   "bytes": 371136
+  },
+  {
+   "file": "master__feat__71-a3-f2-subject-scope-redact.json",
+   "sha256": "c7388a910babe8e10f3358b31be762cb3f0f201e22e70bb65bf52226c6bd369e",
+   "bytes": 304073
+  },
+  {
+   "file": "master__feat__71-a3-packaging.json",
+   "sha256": "0b9a0080d3dc6734175cfa783b4958815f4122d24d645d65bc33e27622fde8a3",
+   "bytes": 781051
+  },
+  {
+   "file": "master__feat__71-a3-redact.json",
+   "sha256": "35a532c01993ef05aa74019054b6b2481475fc6ca714d838b1f6ca48922b69d3",
+   "bytes": 416507
+  },
+  {
+   "file": "master__feat__71-a4-blind-exam.json",
+   "sha256": "050c5d860519e6cf0d23d4ff8d14d639f30d1f42917db6ad47ee732ca179cf93",
+   "bytes": 46703
+  },
+  {
+   "file": "master__feat__71-a5-closeout.json",
+   "sha256": "a9e3863c4bf0c223007536d6e2d10215b509a6bcc9c70becddc914bf95f10d34",
+   "bytes": 13833
+  },
+  {
+   "file": "master__feat__71-ddv1-exam-v1-20261028.json",
+   "sha256": "45fccb5d9f08bb0ade9fbcb8233709274e0f2f46bd911d96e0d78e09ff4a6a88",
+   "bytes": 15374
+  },
+  {
+   "file": "master__feat__71-ddv1-p0-fix-20261030.json",
+   "sha256": "45fccb5d9f08bb0ade9fbcb8233709274e0f2f46bd911d96e0d78e09ff4a6a88",
+   "bytes": 15374
+  },
+  {
+   "file": "master__feat__71-local-dsh.json",
+   "sha256": "489340228b23a60e2728fad904b721b4e13ada16c70db226df8133b3a365c772",
+   "bytes": 1365805
+  },
+  {
+   "file": "master__feat__71-minor4-fixture-gate.json",
+   "sha256": "041c142d682bfe9a1ae206fc4634ee34fb82a60f0bfa5f84b0fe25adfcf94888",
+   "bytes": 46462
+  },
+  {
+   "file": "master__feat__71-player2-p0-fix-20261023.json",
+   "sha256": "d07a56cdbf7d114199640d2d3aa068084461b2a44d2e592c1aae4d600f697a37",
+   "bytes": 15835
+  },
+  {
+   "file": "master__feat__71-player2-r2-wp1-period-semantics.json",
+   "sha256": "de4c54cf6f0d97adff948971682a0e542ea5467d22074d6c88f46d3bb6a3c725",
+   "bytes": 49100
+  },
+  {
+   "file": "master__feat__71-wp-r1.json",
+   "sha256": "70bb6f73b7eef479f9af0111c69b689ccb02f2894153d36d4d5a6af381c6bd72",
+   "bytes": 1348695
+  },
+  {
+   "file": "master__feat__71-wp00.json",
+   "sha256": "4d5c7d7426007a788ae375ad8e548bb5790fca1f7cd1a7f8b83332ee7f49413f",
+   "bytes": 1637323
+  },
+  {
+   "file": "master__feat__71-wp01.json",
+   "sha256": "68cda26bc2d7ec85f1db256c190fe9b8c6d8d1deadf5179961902bb16280fdc5",
+   "bytes": 1607928
+  },
+  {
+   "file": "master__feat__71-wp02.json",
+   "sha256": "a9c5cac1f9b95aea9a4b136a363083eaafd089697bc02ff66dfd63bad6947d9a",
+   "bytes": 1564877
+  },
+  {
+   "file": "master__feat__71-wp03.json",
+   "sha256": "cd66b01f80f01480a8643b8b470bdb8f48afabd599fdd8d7a437170a1182b8d3",
+   "bytes": 1523417
+  },
+  {
+   "file": "master__feat__71-wp04.json",
+   "sha256": "a94b77fab2bf4256822bc147aa33ffcb5ae259d6a3fd1cf55419a46c5345be8f",
+   "bytes": 1455127
+  },
+  {
+   "file": "master__feat__dd-v1-auto-test-harness-20261030.json",
+   "sha256": "ffee884620c95b35dbc72c89cf12e3a51531899b757978685034e22dd4d21808",
+   "bytes": 15719
+  },
+  {
+   "file": "master__feat__dd-v1-claims-guard-20261102.json",
+   "sha256": "faaca40bf0e49e1d30d69ac86c58ac1cf552cd5f4b94b12a8addea809a63e308",
+   "bytes": 13962
+  },
+  {
+   "file": "master__feat__dd-v1-dsh-env-cli-20261030.json",
+   "sha256": "a45ece9c19979e7f0411354d3f055180ac8b5027c23d3b06510fb912d98523e4",
+   "bytes": 13878
+  },
+  {
+   "file": "master__feat__dd-v1-g8-participation-gate-20261102.json",
+   "sha256": "a608e02ed1be561b288cb6ef73a2c1354e38f011baa2b4f8e3f266811233337f",
+   "bytes": 15224
+  },
+  {
+   "file": "master__feat__dd-v1-gate-participation-20261030.json",
+   "sha256": "a45ece9c19979e7f0411354d3f055180ac8b5027c23d3b06510fb912d98523e4",
+   "bytes": 13878
+  },
+  {
+   "file": "master__feat__dd-v1-manifest-wp1.json",
+   "sha256": "48c8ce298c8125cad199775abd79f3ec4119d925e1f4ccd2c8ab1e8ca87e7ed6",
+   "bytes": 1619983
+  },
+  {
+   "file": "master__feat__dd-v1-teamchannel-wp7.json",
+   "sha256": "44629304be5fa4abb8c0d52c2e6faf00b1e173e134973da253555f1cfcaf1b33",
+   "bytes": 1730080
+  },
+  {
+   "file": "master__feat__dd-v1-wp8.json",
+   "sha256": "a7f7b1b59adba8973d10af24d76136ab89c3d8d258cc9e1e339f77fd8976d4a7",
+   "bytes": 1710231
+  },
+  {
+   "file": "master__fix__71-ci-ocr-toolchain-20261023.json",
+   "sha256": "64d9a96a71de59ff40269132f55ed879cb4cdc3682029a1df24cf9a3b97194bd",
+   "bytes": 46703
+  },
+  {
+   "file": "master__fix__71-g5-mixed-type-packaging-20261023.json",
+   "sha256": "f11c5874f7aa92c40d6fb759ecd07c223c3a4faebe08109eb152509cb98f6557",
+   "bytes": 48415
+  },
+  {
+   "file": "master__fix__dd-v1-ci-ocr-system-deps-20261113.json",
+   "sha256": "226a1cbf95348746fb3055107ad427ff3c4b52f3b9ca42f43f702cef8f72b1cf",
+   "bytes": 13579
+  },
+  {
+   "file": "master__monitor__fos71-player2-p0-fix.json",
+   "sha256": "f137ea4e6269309bc3388fb468693e3786dc6af0c5de9cc10aa2b8dec00e2386",
+   "bytes": 54228
+  },
+  {
+   "file": "master__spec__71-ddv1-real-engine-integration-20261021.json",
+   "sha256": "d91b064f793ba9cea4d554391b33562a952d1c036c6310eeb4d30ae1f4b25393",
+   "bytes": 46703
+  },
+  {
+   "file": "monitor__fos71-player2-p0-fix.json",
+   "sha256": "c52c35d2c1b7e8cda5eb1ac3d9dc6f5345ff3982efe765ac2d437975febbe636",
+   "bytes": 1893903
+  },
+  {
+   "file": "spec__71-ddv1-real-engine-integration-20261021.json",
+   "sha256": "c9797f24cb8e9513869235197cb4de81cab41e06f0c669dc37a04cec8acbee01",
+   "bytes": 1886378
+  },
+  {
+   "file": "issue-71.json",
+   "sha256": "ebd9aa9db6c91b5ad1e156e9d092d82aaae2be6447968f2e1a443a9a88e2d9de",
+   "bytes": 18888
+  },
+  {
+   "file": "issue-73.json",
+   "sha256": "d2fb4bb6a0181d68abcb88c8fde3fa80fb1bfb6b7b72652be1066c3695b08922",
+   "bytes": 3415
+  },
+  {
+   "file": "issue-85.json",
+   "sha256": "d99850e817553412ce4efef4541d329596a45a59cedff1ff45b4614d2ad0c50d",
+   "bytes": 8436
+  },
+  {
+   "file": "issue-91.json",
+   "sha256": "6a96f545815c8355c310f5dbcb31ddc08e490ccdf09b29c00414fa8bbcd1998b",
+   "bytes": 5907
+  },
+  {
+   "file": "pr-72.json",
+   "sha256": "a2529ee95dfb4fc7d4d0ce90a07d2fc0e495e7cde711690edb56a2a87f049fe3",
+   "bytes": 17979
+  },
+  {
+   "file": "pr-74.json",
+   "sha256": "0ea4bc40189f58c9425e00d6c3f5b8af765209e607158ca4c78b89eb47e0805c",
+   "bytes": 18107
+  },
+  {
+   "file": "pr-75.json",
+   "sha256": "03e75c2ca3e7ee4a132577f04af691c699ec991af89327a53ee931aedd5f9591",
+   "bytes": 17632
+  },
+  {
+   "file": "pr-76.json",
+   "sha256": "239e00a1425f2c372910d163065300a24289e6a193ae28345bbd96b7afb60052",
+   "bytes": 17805
+  },
+  {
+   "file": "pr-77.json",
+   "sha256": "14029c93e6c8423c391b9d67eaf5e180552f6227e2829fac424f2c62dfb75a04",
+   "bytes": 18335
+  },
+  {
+   "file": "pr-78.json",
+   "sha256": "ce8b32a4113f2c2db70dca2b4828326d0ce7742bc9726b32d06f02038228a865",
+   "bytes": 18807
+  },
+  {
+   "file": "pr-79.json",
+   "sha256": "1f12b2b6fe6b9f634651f89c6580e0ba25079964a9626e60e69f413c9903b12b",
+   "bytes": 17066
+  },
+  {
+   "file": "pr-80.json",
+   "sha256": "473fbba101ffe9cd9cb4f48cfada952fc4af49f73c5361578e1e3986b9aa4455",
+   "bytes": 17937
+  },
+  {
+   "file": "pr-81.json",
+   "sha256": "31921b057605e888c725b80b69ba06c8f2c1cab58c1981e0022e8309fc9b0911",
+   "bytes": 30855
+  },
+  {
+   "file": "pr-82.json",
+   "sha256": "78948ae0ccdfeb2a93d2b914dbf6fd158f91201c5ad775f4fdffd8b2fee56340",
+   "bytes": 19359
+  },
+  {
+   "file": "pr-83.json",
+   "sha256": "665fca4ef7cf941892a409a675f0ba38cfaeee9754c2c15200d1eb888ddb1a75",
+   "bytes": 19939
+  },
+  {
+   "file": "pr-86.json",
+   "sha256": "b37ea21029b9fa23f7cc776e5e93357a691987faa0d695ef2d39a1e50630f29a",
+   "bytes": 22354
+  },
+  {
+   "file": "pr-87.json",
+   "sha256": "1ee18cf7785e1f2fae51ee98b43aeb9d0e8f9f5e3e9193cc52697df14d00ce71",
+   "bytes": 28173
+  },
+  {
+   "file": "pr-88.json",
+   "sha256": "bed6b38f4535da4d1ea6e5f88f0a50dc862f0372e9f25924c2c15b5f9d3574ec",
+   "bytes": 20394
+  },
+  {
+   "file": "pr-89.json",
+   "sha256": "c9cf942fd61f65aa2ebbf85ba17233ba074969a0a537152d43295c2e2cfcc0f9",
+   "bytes": 22162
+  },
+  {
+   "file": "pr-90.json",
+   "sha256": "11e7fe6a5ba270172ca2601f6fda1dfecb0e4d113aac42bb6d0b4531136781cb",
+   "bytes": 16815
+  },
+  {
+   "file": "pr-92.json",
+   "sha256": "551e49aaae0d01c7c3e037fc242af4269387f658addbb00ceee1c3eece53a3ef",
+   "bytes": 17629
+  }
+ ]
+}

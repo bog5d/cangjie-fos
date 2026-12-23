@@ -1,0 +1,18 @@
+{
+ "submission": {
+  "issue": "bog5d/cangjie-fos#71",
+  "comment_id": 7993179737,
+  "comment_url": "https://github.com/bog5d/cangjie-fos/issues/71#issuecomment-7993179737",
+  "created_at": "2026-12-23T12:49:13Z",
+  "author": "bog5d",
+  "body_sha256": "0adc4e59d5712442a55bd6ddad4774f3d297ddfdeccacf3590bf3e086228e9a6",
+  "body_bytes": 4441,
+  "candidate_sha": "e94130a90080366460b04f0c18eb79eec6dd0c1d",
+  "baseline_sha": "f6c57e514ac1d117c8ff2559156c747a4a1ff1cb"
+ },
+ "dot_receipt": {
+  "status": "NOT_YET_RECEIVED",
+  "note": "本席不签 PASS；Dot 回执须绑定同一候选 SHA 后回填（当前为空 ⇒ 分母 4 = UNKNOWN）"
+ },
+ "note": "提交内容已脱敏（无机构名/材料名/绝对路径）"
+}
