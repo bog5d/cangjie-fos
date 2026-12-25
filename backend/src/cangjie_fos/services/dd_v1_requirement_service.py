@@ -672,6 +672,13 @@ def obligation_quality(library_id: str, db_path: Path | None = None) -> dict:
 # 4. **不开放正式入口。** ``FORMAL_ENTRY_ENABLED = False``；
 #    生产范围的授权凭证一律拒绝（``PRODUCTION_SCOPE_NOT_ENABLED``）。
 #    正式入口接入另需 Owner 授权（属授权类别缺口，本轮不解决）。
+#
+# 5. **凭证绑定完整授权域（硬门）。** 授权凭证的签名载荷必须同时绑定
+#    **库 + 项目 + 权威来源**（``library_id`` / ``project_id`` / ``source_ref``）。
+#    原因：``dd_v1_entities`` 主键是 ``(library_id, entity_id)`` ⇒ **实体 ID 仅库内唯一**；
+#    只带 ``project_id`` 的凭证无法区分「A 库的同名项目」与「B 库的同名项目」⇒ 跨库串权。
+#    绑定点**再次校验**：库当前**未撤销**（Manifest 活动授权）、库/项目/来源三者一致；
+#    **不确定即拒**（同名项目跨多库 ⇒ 拒绝签发/拒绝绑定），不匹配即拒。
 
 AUTH_KEY_ENV = "CANGJIE_DD_V1_AUTH_KEY_FILE"
 AUTH_KEY_FILENAME = "auth_signing.key"
@@ -748,8 +755,22 @@ def _load_server_signing_key() -> bytes:
 
 
 def _grant_payload_bytes(grant: dict) -> bytes:
-    """授权凭证载荷的**规范化**序列化（签名与验签共用同一份字节）。"""
-    fields = ("grant_id", "project_id", "authorized_by", "scope", "issued_at")
+    """授权凭证载荷的**规范化**序列化（签名与验签共用同一份字节）。
+
+    载荷绑定的是**完整授权域**：库 + 项目 + 权威来源 + 授权者 + 范围 + 时间 + 事件 ID。
+
+    **为什么必须带库与来源**：`dd_v1_entities` 的主键是 `(library_id, entity_id)`
+    ⇒ 实体 ID **仅库内唯一**。只带 `project_id` 的凭证在两个库同名项目之间
+    无法区分授权域 ⇒ 跨库串权（这是 R67-A1-01 判定的根因）。
+
+    ``library_id`` / ``source_ref`` 允许为空串：此时凭证只带**弱授权域**，
+    绑定点必须靠权威登记把域**唯一收窄**出来（见 :func:`_resolve_grant_library`）；
+    收窄不出来 ⇒ **不确定即拒**。
+    """
+    fields = (
+        "grant_id", "project_id", "library_id", "source_ref",
+        "authorized_by", "scope", "issued_at",
+    )
     return json.dumps(
         {k: grant[k] for k in fields},
         sort_keys=True, ensure_ascii=False, separators=(",", ":"),
@@ -771,12 +792,25 @@ def issue_authorization_grant(
     scope: str = SCOPE_SYNTHETIC_ISOLATED,
     grant_id: str | None = None,
     issued_at: float | None = None,
+    library_id: str = "",
+    source_ref: str = "",
+    db_path: Path | None = None,
 ) -> dict:
     """**服务端**签发授权凭证（候选侧拿不到私钥 ⇒ 签不出来）。
 
-    返回 ``grant_id / project_id / authorized_by / scope / issued_at / token``。
-    ``token`` = ``base64url(payload).hmac_sha256(payload)``，
+    返回 ``grant_id / project_id / library_id / source_ref / authorized_by / scope /
+    issued_at / token``。``token`` = ``base64url(payload).hmac_sha256(payload)``，
     绑定时由服务端用**同一把私钥**验签。
+
+    ## 授权域（**签发即绑定**）
+
+    凭证载荷绑定的是**完整授权域**，不是裸的 ``project_id``：
+
+    - ``library_id``：**授权覆盖哪个库**。留空 ⇒ 退化为「按项目名唯一解析」，
+      仅当该项目在权威登记中**全局唯一**（只登记在一个库）时才是明确的授权域；
+      同名项目登记在多个库 ⇒ **拒绝签发**（不确定即拒），调用方必须指明库。
+    - ``source_ref``：**可信权威来源**（该库该项目的权威出处）。留空 ⇒ 由服务端
+      从权威登记（``dd_v1_entities``）解析；解析不到 ⇒ 必须显式给出。
 
     注意：本函数是**签发方**的接口（服务端持有私钥才跑得起来），
     与调用方接口 :func:`bind_record_to_authorized_project` 是两件事——
@@ -791,9 +825,24 @@ def issue_authorization_grant(
     if scope not in (SCOPE_SYNTHETIC_ISOLATED, SCOPE_PRODUCTION):
         raise ValueError(f"未知授权范围：{scope}")
     key = _load_server_signing_key()
+    lib = (library_id or "").strip()
+    src = (source_ref or "").strip()
+    if db_path is not None and (not src or not lib):
+        # 服务端持有权威登记 ⇒ 把授权域**解析成明确的一份**并写进签名载荷。
+        # 解析不到（未登记 / 多库同名）⇒ 留空 ⇒ 由绑定点按「不确定即拒」处理。
+        conn = mf._connect(db_path)
+        _ensure_schema(conn)
+        if not lib:
+            owners = _owner_libraries(conn, pid)
+            if len(owners) == 1:
+                lib = next(iter(owners))
+        if not src and lib:
+            src = _registered_source_ref(conn, lib, pid)
     grant = {
         "grant_id": (grant_id or "").strip() or f"grant-{uuid.uuid4().hex[:16]}",
         "project_id": pid,
+        "library_id": lib,
+        "source_ref": src,
         "authorized_by": who,
         "scope": scope,
         "issued_at": float(issued_at if issued_at is not None else time.time()),
@@ -801,6 +850,66 @@ def issue_authorization_grant(
     payload = _grant_payload_bytes(grant)
     token = _encode_grant(payload, _sign_payload(payload, key))
     return {**grant, "token": token}
+
+
+def _owner_libraries(conn, project_id: str) -> set[str]:
+    """权威登记里把该项目登记为集团根的**库集合**。
+
+    ``dd_v1_entities`` 主键是 ``(library_id, entity_id)`` ⇒ 同一 ``entity_id``
+    可以同时存在于多个库 ⇒ 「项目 ID」本身**不是**全局唯一标识。
+    """
+    return {lib for lib, _src in _project_registrations(conn, project_id)}
+
+
+def _project_registrations(conn, project_id: str) -> list[tuple[str, str]]:
+    """权威登记里该项目的登记项：``[(library_id, source_ref), …]``（仅集团根）。"""
+    rows = conn.execute(
+        "SELECT library_id, source_ref FROM dd_v1_entities "
+        "WHERE entity_id=? AND is_group_root=1",
+        (project_id,),
+    ).fetchall()
+    return [(r["library_id"], (r["source_ref"] or "").strip()) for r in rows]
+
+
+def _library_authorized_by(conn, library_id: str) -> str:
+    """Manifest 授权登记里该库的授权者（未登记 ⇒ 空串）。
+
+    ``dd_v1_libraries`` 与 ``dd_v1_entities`` 在**同一个** Manifest 库里
+    （两者都走 ``mf._connect``）⇒ 这里直接查同一连接即可，不必另开库。
+    """
+    try:
+        row = conn.execute(
+            "SELECT authorized_by FROM dd_v1_libraries WHERE library_id=?",
+            (library_id,),
+        ).fetchone()
+    except sqlite3.Error:
+        return ""
+    return ((row["authorized_by"] if row else "") or "").strip()
+
+
+def _library_revoked(conn, library_id: str) -> bool:
+    """该库当前是否**已撤销**（Manifest 活动授权的撤销状态）。
+
+    未在 Manifest 登记过的库没有撤销记录 ⇒ 返回 False（不冒充「已撤销」，
+    也不冒充「已授权」——未登记的库另由授权域校验裁决）。
+    """
+    try:
+        row = conn.execute(
+            "SELECT revoked_at FROM dd_v1_libraries WHERE library_id=?",
+            (library_id,),
+        ).fetchone()
+    except sqlite3.Error:
+        return False
+    return bool(row) and row["revoked_at"] is not None
+
+
+def _registered_source_ref(conn, library_id: str, project_id: str) -> str:
+    """权威登记中该库该项目的权威出处（查不到 ⇒ 空串）。"""
+    row = conn.execute(
+        "SELECT source_ref FROM dd_v1_entities WHERE library_id=? AND entity_id=?",
+        (library_id, project_id),
+    ).fetchone()
+    return ((row["source_ref"] if row else "") or "").strip()
 
 
 def _verify_authorization_grant(token: str) -> dict:
@@ -893,6 +1002,108 @@ def _binding_readback(row: dict) -> dict:
 
 
 # ── 绑定入口（调用方接口）──────────────────────────────────────────────────
+def _resolve_grant_library(conn, grant: dict, project_id: str) -> str:
+    """解析**凭证覆盖的库**（授权域里的「库」这一维）。
+
+    解析信号按**从强到弱**排列，任何一层给出唯一结果就采用；都定不下来
+    ⇒ **不确定即拒**（绝不猜）：
+
+    1. ``grant.library_id``：凭证里显式签名的库（最强）。
+    2. ``grant.source_ref``：凭证里显式签名的权威来源 ⇒ 在同名项目的登记项里
+       按来源收窄。
+    3. ``grant.authorized_by``：凭证的授权主体 ⇒ 与 **Manifest 活动授权**
+       （``dd_v1_libraries.authorized_by``）比对收窄。
+    4. 权威登记（``dd_v1_entities``）证明该项目**只登记在一个库**
+       ⇒ 裸项目 ID 经权威证实是全局唯一标识（``dd_v1_entities`` 主键是
+       ``(library_id, entity_id)``，项目 ID **仅库内唯一** ⇒ 多库同名时
+       第 4 层不成立，必须靠 1~3 层收窄）。
+
+    ``dd_v1_libraries`` 与 ``dd_v1_entities`` 同库（都走 ``mf._connect``），
+    这里查的是**同一个连接**。
+    """
+    grant_lib = (grant.get("library_id") or "").strip()
+    if grant_lib:
+        return grant_lib
+
+    raw = _project_registrations(conn, project_id)          # [(lib, src)]
+    grant_src = (grant.get("source_ref") or "").strip()
+    if grant_src:
+        narrowed = [lib for lib, src in raw if src == grant_src]
+        if len(narrowed) == 1:
+            return narrowed[0]
+
+    issuer = (grant.get("authorized_by") or "").strip()
+    if issuer:
+        by_auth = [
+            lib for lib, _src in raw
+            if _library_authorized_by(conn, lib) == issuer
+        ]
+        if len(by_auth) == 1:
+            return by_auth[0]
+
+    if len(raw) == 1:
+        return raw[0][0]
+
+    raise BindingRejected(
+        "AUTHORIZATION_DOMAIN_AMBIGUOUS",
+        f"同名项目 ID 在多个库登记（{sorted(lib for lib, _ in raw)}）："
+        f"凭证未指明授权库/来源，授权者也无法唯一收窄（不确定即拒）",
+    )
+
+
+def _check_authorization_domain(
+    grant: dict,
+    library_id: str,
+    project_source_ref: str,
+    conn,
+    db_path: Path | None = None,
+) -> None:
+    """绑定点**再次校验**授权域：库 + 项目 + 权威来源三者一致，且库当前未撤销。
+
+    这是 R67-A1-01 的硬门。凭证载荷已绑定 ``library_id`` / ``project_id`` /
+    ``source_ref``；绑定时必须逐项复核：
+
+    - 凭证覆盖的库必须等于请求记录的库 ⇒ **跨库串权被拒**（反例 A）。
+    - 凭证绑定的权威来源必须等于该库该项目的权威登记出处 ⇒ 来源不一致被拒。
+    - 该库必须**当前未撤销**（复用 Manifest 的活动授权）⇒ 撤权库被拒（反例 B）。
+
+    拒绝一律抛 :class:`BindingRejected`（状态恒为 REJECTED，不留半成功）。
+    """
+    pid = grant.get("project_id") or ""
+
+    # ① 库：凭证覆盖的库 == 记录所属库（跨库串权硬门）。
+    domain_lib = _resolve_grant_library(conn, grant, pid)
+    if domain_lib != library_id:
+        raise BindingRejected(
+            "AUTHORIZATION_LIBRARY_MISMATCH",
+            f"授权凭证覆盖的库与请求记录所属库不一致："
+            f"凭证库={domain_lib}，记录库={library_id}（跨库串权一律拒绝）",
+        )
+
+    # ② 来源：凭证绑定的来源 == 该库该项目的权威登记出处 == 记录的权威出处。
+    registered_src = _registered_source_ref(conn, library_id, pid)
+    grant_src = (grant.get("source_ref") or "").strip() or registered_src
+    if not grant_src:
+        raise BindingRejected(
+            "AUTHORIZATION_SOURCE_UNRESOLVED",
+            f"无法确定项目 {pid} 在库 {library_id} 的权威来源（不确定即拒）",
+        )
+    if grant_src != registered_src or grant_src != project_source_ref:
+        raise BindingRejected(
+            "AUTHORIZATION_SOURCE_MISMATCH",
+            f"授权凭证绑定的权威来源与登记出处不一致："
+            f"凭证来源={grant_src}，登记出处={registered_src}，"
+            f"记录出处={project_source_ref}",
+        )
+
+    # ③ 库当前必须仍是**活动授权**（Manifest 的撤销状态）——复用既有权威源。
+    if _library_revoked(conn, library_id):
+        raise BindingRejected(
+            "AUTHORIZATION_LIBRARY_REVOKED",
+            f"材料库已撤销授权：{library_id}（撤权库不得再绑定）",
+        )
+
+
 def bind_record_to_authorized_project(
     record_uid: str,
     project_id: str,
@@ -992,6 +1203,8 @@ def bind_record_to_authorized_project(
             "PROJECT_SOURCE_MISMATCH",
             "记录与项目的权威出处不一致：不得以手写归属冒充授权",
         )
+
+    _check_authorization_domain(grant, library_id, project_source_ref, conn, db_path)
 
     fingerprint = binding_fingerprint(
         record_uid=uid,
