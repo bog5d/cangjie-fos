@@ -1,0 +1,9 @@
+=== A1 WP-A1 绑定接线测试（定向：DD-V1 相关 11 个测试文件）===
+命令：cd backend && .venv/bin/python -m pytest tests/test_dd_v1_a1_project_binding.py tests/test_dd_v1_matching.py tests/test_dd_v1_packaging.py tests/test_dd_v1_attachments.py tests/test_dd_v1_experience.py tests/test_dd_v1_a1_conflict_bucketing.py tests/test_dd_v1_fos71_contract.py tests/test_dd_v1_policy_and_entry.py tests/test_dd_v1_bridge.py tests/test_dd_v1_pii.py tests/test_dd_v1_manifest.py -p no:cacheprovider --junitxml=docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-targeted-junit.xml -q
+退出码：0
+
+........................................................................ [ 41%]
+........................................................................ [ 82%]
+..............................                                           [100%]
+
+junit 读数：tests=174 failures=0 errors=0 skipped=0

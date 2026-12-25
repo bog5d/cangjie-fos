@@ -1,0 +1,22 @@
+=== 判别力核查：新增测试文件 × 基线代码（基线 = f21a5a3e 的 dd_v1_requirement_service.py）===
+命令：cd /tmp/fos-baseline-wp-a1/backend && /Users/mac/cangjie-fos-wt-a1/backend/.venv/bin/python -m pytest tests/test_dd_v1_a1_project_binding.py -p no:cacheprovider -q
+退出码：1（15 failed / 3 passed）⇒ 新用例对基线代码有判别力，不是空跑
+
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_reuses_same_source_ref_hard_gate
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_hard_gate_is_same_implementation
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_to_unregistered_project_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_source_mismatch_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_to_non_root_entity_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_requires_grant_matching_project
+FAILED tests/test_dd_v1_a1_project_binding.py::test_same_op_id_repeat_submission_adds_nothing
+FAILED tests/test_dd_v1_a1_project_binding.py::test_same_op_id_with_different_content_is_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_derived_op_id_is_idempotent
+FAILED tests/test_dd_v1_a1_project_binding.py::test_caller_supplied_authorized_by_is_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_self_signed_grant_is_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_without_server_key_cannot_issue_or_verify
+FAILED tests/test_dd_v1_a1_project_binding.py::test_production_scope_grant_is_rejected
+FAILED tests/test_dd_v1_a1_project_binding.py::test_binding_is_readable_back
+FAILED tests/test_dd_v1_a1_project_binding.py::test_fingerprint_changes_when_authority_source_changes
+
+基线模块 SHA-256（= git show f21a5a3e:backend/src/cangjie_fos/services/dd_v1_requirement_service.py）
+5248c2e9caebb31556ef830e47dd5b75dc9f9f2a7b0b8f28fe3bc59aac8afa57  dd_v1_requirement_service.py

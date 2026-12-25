@@ -1,0 +1,15 @@
+=== 同解释器基线对照（基线代码 = f21a5a3e 的 dd_v1_requirement_service.py，副本在 /tmp/fos-baseline-wp-a1）===
+命令：cd /tmp/fos-baseline-wp-a1/backend && /Users/mac/cangjie-fos-wt-a1/backend/.venv/bin/python -m pytest tests/ -p no:cacheprovider --ignore=tests/test_doctor_script.py --junitxml=/tmp/fos_baseline_full_junit.xml -q
+退出码：1（同样 7 条失败）
+
+FAILED tests/test_dd_material_architecture.py::TestPhase1FullText::test_refine_overrides_confidence_when_not_satisfied
+FAILED tests/test_dd_material_architecture.py::TestPhase1FullText::test_refine_confirms_when_satisfied
+FAILED tests/test_dd_material_architecture.py::TestPhase2Verdict::test_verdict_assigned_without_content_no_llm
+FAILED tests/test_dd_material_architecture.py::TestPhase2Verdict::test_refine_circuit_breaker_on_llm_down
+FAILED tests/test_dd_redteam.py::TestPromptInjection::test_refine_zero_overlap_clamps_even_if_model_says_green
+FAILED tests/test_dd_redteam.py::TestPromptInjection::test_refine_keeps_green_when_overlap_real
+FAILED tests/test_dd_v1_docling_adapter.py::test_docling_failure_degrades_to_existing_extractor
+
+junit 读数：tests=1463 failures=7 errors=0 skipped=5 ⇒ passed=1451
+对照结论：本工作树 tests 1481 / failures 7；基线 tests 1463 / failures 7 ⇒ Δ=+18 tests / +18 passed / failures 0 变化（同一批 7 条环境失败，基线同样失败）
+另：把新增测试文件放回基线代码上跑，15 条新用例失败（基线无该接线）⇒ 新用例有判别力，不是空跑

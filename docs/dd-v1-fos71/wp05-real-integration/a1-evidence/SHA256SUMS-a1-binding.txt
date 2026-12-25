@@ -1,0 +1,14 @@
+# WP-A1「记录 → 已授权项目绑定」本轮变更文件逐件 SHA-256
+# 基线父提交 = f21a5a3e3e7541b4392ab6cf946a510f6441d4c0（分支 feat/71-a1-wiring）
+# 校验：cd /Users/mac/cangjie-fos-wt-a1 && shasum -a 256 -c docs/dd-v1-fos71/wp05-real-integration/a1-evidence/SHA256SUMS-a1-binding.txt
+52526128cee09a52e1625f33073823a7af4f128aed99056c21b6bac305c4ea5f  backend/src/cangjie_fos/services/dd_v1_requirement_service.py
+de9f942301d4805ead0406cd6d25fc6293b10b8b5fec5ca2bd68afb0fa8f4c16  backend/tests/test_dd_v1_a1_project_binding.py
+4f6dd1bc4c6836e2e40c16cc3c835c0a3828e15a3b100ac486d2b6f39ddf7075  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/A1-WP-A1-BINDING-EVIDENCE.md
+e6a40f070cf5b14626336624c521484285aaad077bdcfca0946f453cd5ede137  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-evidence-runner.py
+4e715f092f7745478e83fe45b58c3f14bdbf30ef9b50fad4d34ae6c5dac07f18  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-run.log
+ea59657b66167c87db4a5ac87eebe1f995f693efaa687b7f06915151472c502b  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-targeted-tests.log
+924e70490452a3ff4ac2f8f4d0f6378fabb57db2930ea50a59124ab9fb143654  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-full-tests.log
+194dab8de20013904efebeca5b1d6895302572330a197ee405467b47a56d1178  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-baseline-compare.log
+cc46d99bc11b36ef762e7fde722dcbb970ee321cca9d7da569ead616621743a2  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-baseline-discriminating.log
+820a77aaef668f6c7f5ee880251a7503e5fe1205f3995bfff5c428aed0c34652  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-targeted-junit.xml
+2596e8866113f9d9b254c2caf5f336b78185188351348f2d0f1fbb9aef7682d4  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-full-junit.xml

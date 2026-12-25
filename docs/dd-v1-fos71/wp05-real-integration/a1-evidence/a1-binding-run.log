@@ -1,0 +1,56 @@
+# 命令：backend/.venv/bin/python docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-evidence-runner.py
+# 退出码：0（全部判据 PASS）
+
+# work_dir=/var/folders/lq/x9j31j_9391b27z41979czp40000gn/T/synth-a1-binding-7q2cm753
+# db=/var/folders/lq/x9j31j_9391b27z41979czp40000gn/T/synth-a1-binding-7q2cm753/manifest.sqlite
+# interpreter=/Users/mac/cangjie-fos-wt-a1/backend/.venv/bin/python (3.13.12)
+# item_uid=2dc9957c556f4a7d8dcc63680f9c035b
+[PASS] ① register_entity 空 source_ref 被拒: ValueError: source_ref 不能为空：主体登记必须有权威依据出处
+[PASS] ① 绑定路径空 source_ref 被拒: ValueError: source_ref 不能为空：主体登记必须有权威依据出处（与登记同一硬门）
+[PASS] ① 绑定表在拒绝后仍为 0 行: dd_v1_project_bindings COUNT=0
+[PASS] ② 未登记项目被拒: REJECTED/PROJECT_NOT_REGISTERED: 项目未在权威主体登记中登记：SYNTH-PROJECT-NOT-REGISTERED（手写归属 / 自动假设项目一律拒绝）
+[PASS] ② 非权威项目根被拒: REJECTED/PROJECT_NOT_AUTHORITATIVE: 项目必须是权威登记中标记为集团根（is_group_root=1）的那一条
+[PASS] ④ 调用方自填 authorized_by 被拒: REJECTED/CALLER_SUPPLIED_AUTHORIZED_BY: authorized_by 只能由服务端签发：调用方自填一律拒绝
+[PASS] ④ 生产范围凭证被拒（正式入口未开放）: REJECTED/PRODUCTION_SCOPE_NOT_ENABLED: 正式入口未开放：生产范围的授权凭证一律拒绝
+[PASS] ④ FORMAL_ENTRY_ENABLED 读数: FORMAL_ENTRY_ENABLED=False
+[PASS] ③ 同一 op_id 重复提交 0 新增: COUNT 前/中/后 = 0/1/1；created=True/False；status=BOUND→ALREADY_BOUND
+[PASS] ③ 库表直读行数: SELECT COUNT(*) FROM dd_v1_project_bindings = 1
+
+=== ⑤ 只读回读（rq.get_binding / get_binding_by_record / list_bindings）===
+{
+  "authority_registry": "dd_v1_entities",
+  "authorization_grant_id": "SYNTH-GRANT-0001",
+  "authorized_by": "SYNTH-AUTHORITY-SERVER",
+  "bound_at": 1798206248.1869671,
+  "fingerprint": "49e5aa3b0eb27d7388a28620721c182a17909625d6a07291b615e45594558ef2",
+  "formal_entry_enabled": false,
+  "library_id": "SYNTH-LIB-A1-0001",
+  "op_id": "op-synth-main",
+  "project_id": "SYNTH-PROJECT-ROOT-0001",
+  "record_uid": "2dc9957c556f4a7d8dcc63680f9c035b",
+  "source_ref": "SYNTH-AUTH-REGISTRY-0001"
+}
+get_binding_by_record → project_id=SYNTH-PROJECT-ROOT-0001 source_ref=SYNTH-AUTH-REGISTRY-0001 authorization_grant_id=SYNTH-GRANT-0001 fingerprint=49e5aa3b0eb27d7388a28620721c182a17909625d6a07291b615e45594558ef2
+list_bindings(LIB) 行数 = 1
+[PASS] ⑤ 回读三件套一致: project_id=SYNTH-PROJECT-ROOT-0001 / source_ref=SYNTH-AUTH-REGISTRY-0001 / grant_id=SYNTH-GRANT-0001 / fingerprint=49e5aa3b0eb27d7388a28620721c182a17909625d6a07291b615e45594558ef2
+[PASS] ⑤ 校验指纹自校验通过: verify_binding_fingerprint(49e5aa3b0eb27d73…) = True
+[PASS] ⑥ 全部标识为合成前缀: 非合成标识=[]
+[PASS] ⑦ 权威台账仍是既有三张表: 库内表 = ['dd_v1_checklist_items', 'dd_v1_entities', 'dd_v1_libraries', 'dd_v1_manifest', 'dd_v1_obligations', 'dd_v1_project_bindings', 'dd_v1_scan_runs', 'dd_v1_schema_meta']
+
+=== 判据汇总 ===
+PASS	① register_entity 空 source_ref 被拒	ValueError: source_ref 不能为空：主体登记必须有权威依据出处
+PASS	① 绑定路径空 source_ref 被拒	ValueError: source_ref 不能为空：主体登记必须有权威依据出处（与登记同一硬门）
+PASS	① 绑定表在拒绝后仍为 0 行	dd_v1_project_bindings COUNT=0
+PASS	② 未登记项目被拒	REJECTED/PROJECT_NOT_REGISTERED: 项目未在权威主体登记中登记：SYNTH-PROJECT-NOT-REGISTERED（手写归属 / 自动假设项目一律拒绝）
+PASS	② 非权威项目根被拒	REJECTED/PROJECT_NOT_AUTHORITATIVE: 项目必须是权威登记中标记为集团根（is_group_root=1）的那一条
+PASS	④ 调用方自填 authorized_by 被拒	REJECTED/CALLER_SUPPLIED_AUTHORIZED_BY: authorized_by 只能由服务端签发：调用方自填一律拒绝
+PASS	④ 生产范围凭证被拒（正式入口未开放）	REJECTED/PRODUCTION_SCOPE_NOT_ENABLED: 正式入口未开放：生产范围的授权凭证一律拒绝
+PASS	④ FORMAL_ENTRY_ENABLED 读数	FORMAL_ENTRY_ENABLED=False
+PASS	③ 同一 op_id 重复提交 0 新增	COUNT 前/中/后 = 0/1/1；created=True/False；status=BOUND→ALREADY_BOUND
+PASS	③ 库表直读行数	SELECT COUNT(*) FROM dd_v1_project_bindings = 1
+PASS	⑤ 回读三件套一致	project_id=SYNTH-PROJECT-ROOT-0001 / source_ref=SYNTH-AUTH-REGISTRY-0001 / grant_id=SYNTH-GRANT-0001 / fingerprint=49e5aa3b0eb27d7388a28620721c182a17909625d6a07291b615e45594558ef2
+PASS	⑤ 校验指纹自校验通过	verify_binding_fingerprint(49e5aa3b0eb27d73…) = True
+PASS	⑥ 全部标识为合成前缀	非合成标识=[]
+PASS	⑦ 权威台账仍是既有三张表	库内表 = ['dd_v1_checklist_items', 'dd_v1_entities', 'dd_v1_libraries', 'dd_v1_manifest', 'dd_v1_obligations', 'dd_v1_project_bindings', 'dd_v1_scan_runs', 'dd_v1_schema_meta']
+
+SUMMARY passed=14 failed=0

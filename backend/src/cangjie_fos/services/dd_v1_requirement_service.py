@@ -22,17 +22,27 @@
 并把 ``period_from/to`` 留 0，交由调用方补锚，**不擅自假定今年**。
 
 本模块纯确定性，**零 LLM 调用**。
+
+「记录 → 已授权项目绑定」接线（WP05 真实接入 A1）见文件末节：
+它**复用**本模块既有的 ``source_ref`` 硬门与权威主体登记，
+**不新建第二台账**，**不开放正式入口**（只做合成隔离范围）。
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import logging
+import os
 import re
+import sqlite3
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from cangjie_fos.core import paths as fos_paths
 from cangjie_fos.services import dd_v1_manifest_service as mf
 
 logger = logging.getLogger(__name__)
@@ -96,6 +106,23 @@ CREATE TABLE IF NOT EXISTS dd_v1_entities (
     registered_at REAL NOT NULL,
     PRIMARY KEY (library_id, entity_id)
 );
+
+-- 记录 → 已授权项目 绑定事实（**派生台账**：不复制任何权威字段）
+-- project_id / source_ref 的权威出处仍是 dd_v1_entities 与 dd_v1_checklist_items；
+-- 本表只落「哪条记录在什么时候被绑到了哪个已授权项目」这一条绑定事实及其校验指纹。
+CREATE TABLE IF NOT EXISTS dd_v1_project_bindings (
+    op_id            TEXT PRIMARY KEY,
+    record_uid       TEXT NOT NULL,
+    library_id       TEXT NOT NULL,
+    project_id       TEXT NOT NULL,
+    source_ref       TEXT NOT NULL,          -- 绑定时刻的权威出处快照（指纹绑定它）
+    authorization_grant_id TEXT NOT NULL,    -- 授权事件 ID（服务端签发）
+    authorized_by    TEXT NOT NULL,          -- 授权主体（**服务端签发**，非调用方自填）
+    fingerprint      TEXT NOT NULL,          -- 校验指纹
+    bound_at         REAL NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dd_v1_bind_record ON dd_v1_project_bindings(record_uid);
+CREATE INDEX IF NOT EXISTS idx_dd_v1_bind_project ON dd_v1_project_bindings(project_id);
 """
 
 # ── 主体范围 ────────────────────────────────────────────────────────────────
@@ -514,6 +541,20 @@ def list_obligations(
 
 
 # ── 权威主体登记（多主体覆盖的前提）─────────────────────────────────────────
+def _require_source_ref(source_ref: str) -> str:
+    """**权威依据出处硬门**——登记与绑定共用同一实现。
+
+    空出处 = 没有权威依据 = 不得入册，也不得绑定。
+
+    「记录 → 已授权项目绑定」的接线必须**复用**本函数，
+    不允许在绑定路径上另写一份更宽松的判定（那是旁路硬门）。
+    """
+    ref = (source_ref or "").strip()
+    if not ref:
+        raise ValueError("source_ref 不能为空：主体登记必须有权威依据出处")
+    return ref
+
+
 def register_entity(
     library_id: str,
     entity_id: str,
@@ -527,8 +568,7 @@ def register_entity(
     db_path: Path | None = None,
 ) -> None:
     """登记权威主体。``source_ref`` 必填理由——没有权威依据的主体不得入册。"""
-    if not source_ref.strip():
-        raise ValueError("source_ref 不能为空：主体登记必须有权威依据出处")
+    _require_source_ref(source_ref)
     conn = mf._connect(db_path)
     _ensure_schema(conn)
     conn.execute(
@@ -607,3 +647,452 @@ def obligation_quality(library_id: str, db_path: Path | None = None) -> dict:
         "by_dimension": tally,
         "entities_registered": entities_registered(library_id, db_path),
     }
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# 记录 → 已授权项目绑定（WP05 真实接入 A1 · 合成隔离范围）
+# ══════════════════════════════════════════════════════════════════════════
+#
+# 本段只做**服务层**接线：CLI / API / 调度**一律不接**（正式入口未开放）。
+#
+# 四条不可让步的纪律（与本文件既有纪律同级）：
+#
+# 1. **不新建第二台账。** 权威主体登记仍是 ``dd_v1_entities``（``register_entity``），
+#    记录的权威出处仍是 ``dd_v1_checklist_items.source_ref``。
+#    本段只新增**派生绑定事实**表 ``dd_v1_project_bindings``：它不复制任何权威
+#    登记，只落「哪条记录在什么时候被绑到了哪个已授权项目」这一条绑定事实。
+#
+# 2. **空 source_ref 一律拒绝。** 登记与绑定共用 ``_require_source_ref`` 同一实现
+#    ⇒ 绑定路径**没有**自己的、更宽松的判定（不存在旁路硬门）。
+#
+# 3. **授权只能由服务端签发。** 调用方自填 ``authorized_by`` 一律拒绝
+#    （``CALLER_SUPPLIED_AUTHORIZED_BY``）；绑定只认**服务端用私钥签名**的凭证。
+#    私钥在服务端自有的密钥文件里（候选侧拿不到 ⇒ 签不出凭证）。
+#
+# 4. **不开放正式入口。** ``FORMAL_ENTRY_ENABLED = False``；
+#    生产范围的授权凭证一律拒绝（``PRODUCTION_SCOPE_NOT_ENABLED``）。
+#    正式入口接入另需 Owner 授权（属授权类别缺口，本轮不解决）。
+
+AUTH_KEY_ENV = "CANGJIE_DD_V1_AUTH_KEY_FILE"
+AUTH_KEY_FILENAME = "auth_signing.key"
+AUTH_KEY_MIN_BYTES = 32
+
+# 授权范围
+SCOPE_SYNTHETIC_ISOLATED = "synthetic_isolated"   # 本轮唯一允许的范围
+SCOPE_PRODUCTION = "production"                   # 正式入口用（**未开放**）
+
+# 正式入口开关：接生产入口需要服务端可信授权 **＋** Owner 授权，两者缺一不可。
+# 本轮只具备前者的技术形态 ⇒ 保持 False。
+FORMAL_ENTRY_ENABLED = False
+
+
+class BindingRejected(ValueError):
+    """绑定被拒。
+
+    ``reason`` 是机器可读的拒绝码，``status`` 恒为 ``REJECTED``。
+    继承 ``ValueError``：与既有 ``source_ref`` 硬门同类——
+    **所有拒绝都是拒绝**，不留「半成功」状态。
+    """
+
+    status = "REJECTED"
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(f"[{reason}] {message}")
+        self.reason = reason
+        self.message = message
+
+    def to_dict(self) -> dict:
+        return {"status": self.status, "reason": self.reason, "message": self.message}
+
+
+# ── 服务端签名密钥（信任边界）──────────────────────────────────────────────
+def server_key_path() -> Path:
+    """服务端签名密钥文件路径。
+
+    路径**只**来自服务端环境变量或服务端自有 Data Plane 默认位，
+    **不接受调用方传入**——否则候选侧可以指一个自己的密钥文件，
+    自己签、自己验，信任边界就没了。
+    """
+    env = (os.getenv(AUTH_KEY_ENV) or "").strip()
+    if env:
+        return Path(env).expanduser()
+    return fos_paths.get_dd_v1_data_dir() / AUTH_KEY_FILENAME
+
+
+def _load_server_signing_key() -> bytes:
+    """读服务端私钥。读不到 ⇒ 无法签发也无法验签 ⇒ 一律拒绝（fail-closed）。"""
+    path = server_key_path()
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        raise BindingRejected(
+            "SERVER_SIGNING_KEY_UNAVAILABLE",
+            f"服务端签名密钥不可读：{path}（候选侧拿不到私钥 ⇒ 无法自签授权凭证）",
+        )
+    try:
+        mode = path.stat().st_mode & 0o077
+    except OSError:
+        mode = 0
+    if mode:
+        raise BindingRejected(
+            "SERVER_SIGNING_KEY_PERMISSIONS",
+            f"服务端签名密钥权限过宽（group/other 可读 = 0{mode:o}）：{path}",
+        )
+    key = raw.strip()
+    if len(key) < AUTH_KEY_MIN_BYTES:
+        raise BindingRejected(
+            "SERVER_SIGNING_KEY_INVALID",
+            f"服务端签名密钥长度不足（<{AUTH_KEY_MIN_BYTES} 字节）：{path}",
+        )
+    return key
+
+
+def _grant_payload_bytes(grant: dict) -> bytes:
+    """授权凭证载荷的**规范化**序列化（签名与验签共用同一份字节）。"""
+    fields = ("grant_id", "project_id", "authorized_by", "scope", "issued_at")
+    return json.dumps(
+        {k: grant[k] for k in fields},
+        sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def _sign_payload(payload: bytes, key: bytes) -> str:
+    return hmac.new(key, payload, hashlib.sha256).hexdigest()
+
+
+def _encode_grant(payload: bytes, signature: str) -> str:
+    b64 = base64.urlsafe_b64encode(payload).decode("ascii").rstrip("=")
+    return f"{b64}.{signature}"
+
+
+def issue_authorization_grant(
+    project_id: str,
+    authorized_by: str,
+    scope: str = SCOPE_SYNTHETIC_ISOLATED,
+    grant_id: str | None = None,
+    issued_at: float | None = None,
+) -> dict:
+    """**服务端**签发授权凭证（候选侧拿不到私钥 ⇒ 签不出来）。
+
+    返回 ``grant_id / project_id / authorized_by / scope / issued_at / token``。
+    ``token`` = ``base64url(payload).hmac_sha256(payload)``，
+    绑定时由服务端用**同一把私钥**验签。
+
+    注意：本函数是**签发方**的接口（服务端持有私钥才跑得起来），
+    与调用方接口 :func:`bind_record_to_authorized_project` 是两件事——
+    后者**不接受** ``authorized_by``。
+    """
+    pid = (project_id or "").strip()
+    if not pid:
+        raise ValueError("project_id 不能为空")
+    who = (authorized_by or "").strip()
+    if not who:
+        raise ValueError("authorized_by 不能为空：服务端签发也必须有授权主体")
+    if scope not in (SCOPE_SYNTHETIC_ISOLATED, SCOPE_PRODUCTION):
+        raise ValueError(f"未知授权范围：{scope}")
+    key = _load_server_signing_key()
+    grant = {
+        "grant_id": (grant_id or "").strip() or f"grant-{uuid.uuid4().hex[:16]}",
+        "project_id": pid,
+        "authorized_by": who,
+        "scope": scope,
+        "issued_at": float(issued_at if issued_at is not None else time.time()),
+    }
+    payload = _grant_payload_bytes(grant)
+    token = _encode_grant(payload, _sign_payload(payload, key))
+    return {**grant, "token": token}
+
+
+def _verify_authorization_grant(token: str) -> dict:
+    """服务端验签。凭证不是本服务端签的 ⇒ 直接拒。"""
+    # 先取私钥：服务端拿不到私钥时**一律拒**（fail-closed），
+    # 不给「格式不对 / 缺凭证」这类理由开后门。
+    key = _load_server_signing_key()
+    raw = (token or "").strip()
+    if not raw:
+        raise BindingRejected("AUTHORIZATION_GRANT_MISSING", "缺少服务端签发的授权凭证")
+    if "." not in raw:
+        raise BindingRejected("AUTHORIZATION_GRANT_MALFORMED", "授权凭证格式非法")
+    b64, sig = raw.rsplit(".", 1)
+    try:
+        payload = base64.urlsafe_b64decode(b64 + "=" * (-len(b64) % 4))
+    except Exception:
+        raise BindingRejected("AUTHORIZATION_GRANT_MALFORMED", "授权凭证载荷无法解码")
+    if not hmac.compare_digest(_sign_payload(payload, key), sig):
+        raise BindingRejected(
+            "AUTHORIZATION_SIGNATURE_INVALID",
+            "授权凭证验签失败：不是本服务端签发的凭证",
+        )
+    try:
+        grant = json.loads(payload.decode("utf-8"))
+    except Exception:
+        raise BindingRejected("AUTHORIZATION_GRANT_MALFORMED", "授权凭证载荷无法解析")
+    for field in ("grant_id", "project_id", "authorized_by", "scope", "issued_at"):
+        if field not in grant:
+            raise BindingRejected("AUTHORIZATION_GRANT_MALFORMED", f"授权凭证缺字段：{field}")
+    return grant
+
+
+# ── 绑定指纹 ───────────────────────────────────────────────────────────────
+def binding_fingerprint(
+    record_uid: str,
+    library_id: str,
+    project_id: str,
+    source_ref: str,
+    authorization_grant_id: str,
+    authorized_by: str,
+) -> str:
+    """校验指纹 = sha256(规范化绑定事实)。
+
+    指纹**绑定权威出处**：改了 source_ref / 授权事件 / 授权主体，指纹必变。
+    """
+    payload = json.dumps(
+        {
+            "record_uid": record_uid,
+            "library_id": library_id,
+            "project_id": project_id,
+            "source_ref": source_ref,
+            "authorization_grant_id": authorization_grant_id,
+            "authorized_by": authorized_by,
+        },
+        sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def verify_binding_fingerprint(binding: dict) -> bool:
+    """回读时自校验：指纹与绑定事实是否仍然自洽。"""
+    if not binding:
+        return False
+    expect = binding_fingerprint(
+        record_uid=binding.get("record_uid", ""),
+        library_id=binding.get("library_id", ""),
+        project_id=binding.get("project_id", ""),
+        source_ref=binding.get("source_ref", ""),
+        authorization_grant_id=binding.get("authorization_grant_id", ""),
+        authorized_by=binding.get("authorized_by", ""),
+    )
+    return hmac.compare_digest(expect, binding.get("fingerprint", ""))
+
+
+def _binding_readback(row: dict) -> dict:
+    """绑定事实的**只读回读**形状：项目标识 + 授权出处 + 校验指纹。"""
+    return {
+        "op_id": row["op_id"],
+        "record_uid": row["record_uid"],
+        "library_id": row["library_id"],
+        "project_id": row["project_id"],
+        "source_ref": row["source_ref"],
+        "authorization_grant_id": row["authorization_grant_id"],
+        "authorized_by": row["authorized_by"],
+        "fingerprint": row["fingerprint"],
+        "bound_at": row["bound_at"],
+        "authority_registry": "dd_v1_entities",
+        "formal_entry_enabled": FORMAL_ENTRY_ENABLED,
+    }
+
+
+# ── 绑定入口（调用方接口）──────────────────────────────────────────────────
+def bind_record_to_authorized_project(
+    record_uid: str,
+    project_id: str,
+    authorization_grant: str,
+    op_id: str | None = None,
+    authorized_by: str | None = None,
+    db_path: Path | None = None,
+) -> dict:
+    """把一条**记录**（``dd_v1_checklist_items.item_uid``）绑定到**已授权项目**。
+
+    ## 拒绝什么（明确拒绝码）
+
+    - ``CALLER_SUPPLIED_AUTHORIZED_BY``：调用方自填 ``authorized_by`` ⇒ 一律拒绝。
+      授权主体只能来自服务端签发的凭证。
+    - ``AUTHORIZATION_SIGNATURE_INVALID`` / ``AUTHORIZATION_GRANT_MISSING``：
+      凭证不是服务端签的 ⇒ 一律拒绝。
+    - ``PRODUCTION_SCOPE_NOT_ENABLED`` / ``AUTHORIZATION_SCOPE_NOT_ALLOWED``：
+      正式入口未开放 ⇒ 生产范围凭证一律拒绝。
+    - ``PROJECT_NOT_REGISTERED``：项目不在权威主体登记里
+      ⇒ **手写归属**与**自动假设项目**一律拒绝。
+    - ``PROJECT_NOT_AUTHORITATIVE``：项目不是权威登记中标记的集团根。
+    - ``PROJECT_SOURCE_MISMATCH``：记录的权威出处与项目的权威出处不一致
+      ⇒ 不得以手写归属冒充授权。
+    - ``ValueError``（空 ``source_ref``）：登记与绑定共用的硬门，空出处一律拒绝。
+
+    ## 幂等
+
+    同一 ``op_id`` 重复提交 ⇒ **0 新增**（返回既有绑定事实，``created=False``）。
+    ``op_id`` 省略时按绑定事实派生 ⇒ 同一绑定重复提交仍是 0 新增。
+    """
+    if authorized_by is not None:
+        raise BindingRejected(
+            "CALLER_SUPPLIED_AUTHORIZED_BY",
+            "authorized_by 只能由服务端签发：调用方自填一律拒绝",
+        )
+
+    uid = (record_uid or "").strip()
+    if not uid:
+        raise ValueError("record_uid 不能为空")
+    pid = (project_id or "").strip()
+    if not pid:
+        raise ValueError("project_id 不能为空")
+
+    grant = _verify_authorization_grant(authorization_grant)
+    scope = grant["scope"]
+    if scope == SCOPE_PRODUCTION and not FORMAL_ENTRY_ENABLED:
+        raise BindingRejected(
+            "PRODUCTION_SCOPE_NOT_ENABLED",
+            "正式入口未开放：生产范围的授权凭证一律拒绝",
+        )
+    if scope != SCOPE_SYNTHETIC_ISOLATED:
+        raise BindingRejected(
+            "AUTHORIZATION_SCOPE_NOT_ALLOWED",
+            f"本轮只接受合成隔离范围的授权凭证：{scope}",
+        )
+    if grant["project_id"] != pid:
+        raise BindingRejected(
+            "AUTHORIZATION_PROJECT_MISMATCH",
+            "授权凭证覆盖的项目与请求的项目不一致",
+        )
+    issuer = (grant["authorized_by"] or "").strip()
+    if not issuer:
+        raise BindingRejected("AUTHORIZATION_GRANT_MALFORMED", "授权凭证缺授权主体")
+
+    conn = mf._connect(db_path)
+    _ensure_schema(conn)
+
+    item = conn.execute(
+        "SELECT * FROM dd_v1_checklist_items WHERE item_uid=?", (uid,)
+    ).fetchone()
+    if item is None:
+        raise BindingRejected("RECORD_NOT_FOUND", f"记录不存在：{uid}")
+    record = dict(item)
+    library_id = record["library_id"]
+
+    # 硬门复用：登记与绑定同一个实现，空出处一律 ValueError。
+    record_source_ref = _require_source_ref(record.get("source_ref") or "")
+
+    entity = conn.execute(
+        "SELECT * FROM dd_v1_entities WHERE library_id=? AND entity_id=?",
+        (library_id, pid),
+    ).fetchone()
+    if entity is None:
+        raise BindingRejected(
+            "PROJECT_NOT_REGISTERED",
+            f"项目未在权威主体登记中登记：{pid}（手写归属 / 自动假设项目一律拒绝）",
+        )
+    project = dict(entity)
+    project_source_ref = _require_source_ref(project.get("source_ref") or "")
+    if not project.get("is_group_root"):
+        raise BindingRejected(
+            "PROJECT_NOT_AUTHORITATIVE",
+            "项目必须是权威登记中标记为集团根（is_group_root=1）的那一条",
+        )
+    if project_source_ref != record_source_ref:
+        raise BindingRejected(
+            "PROJECT_SOURCE_MISMATCH",
+            "记录与项目的权威出处不一致：不得以手写归属冒充授权",
+        )
+
+    fingerprint = binding_fingerprint(
+        record_uid=uid,
+        library_id=library_id,
+        project_id=pid,
+        source_ref=project_source_ref,
+        authorization_grant_id=grant["grant_id"],
+        authorized_by=issuer,
+    )
+    op = (op_id or "").strip() or f"op-{fingerprint[:32]}"
+
+    existing = conn.execute(
+        "SELECT * FROM dd_v1_project_bindings WHERE op_id=?", (op,)
+    ).fetchone()
+    if existing is not None:
+        ex = dict(existing)
+        if ex["fingerprint"] != fingerprint:
+            raise BindingRejected(
+                "OP_ID_CONFLICT",
+                "同一 op_id 已绑定到不同内容：不得覆盖既有绑定事实",
+            )
+        return {**_binding_readback(ex), "status": "ALREADY_BOUND",
+                "created": False, "idempotent": True}
+
+    same_record = conn.execute(
+        "SELECT * FROM dd_v1_project_bindings WHERE record_uid=?", (uid,)
+    ).fetchone()
+    if same_record is not None:
+        ex = dict(same_record)
+        if ex["fingerprint"] != fingerprint:
+            raise BindingRejected(
+                "RECORD_ALREADY_BOUND",
+                "该记录已绑定到其他项目：一个记录只能归属一个已授权项目",
+            )
+        return {**_binding_readback(ex), "status": "ALREADY_BOUND",
+                "created": False, "idempotent": True}
+
+    try:
+        conn.execute(
+            """INSERT INTO dd_v1_project_bindings
+               (op_id, record_uid, library_id, project_id, source_ref,
+                authorization_grant_id, authorized_by, fingerprint, bound_at)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+            (op, uid, library_id, pid, project_source_ref, grant["grant_id"],
+             issuer, fingerprint, time.time()),
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        raise BindingRejected(
+            "RECORD_ALREADY_BOUND",
+            "该记录已被绑定：一个记录只能归属一个已授权项目",
+        )
+
+    row = conn.execute(
+        "SELECT * FROM dd_v1_project_bindings WHERE op_id=?", (op,)
+    ).fetchone()
+    return {**_binding_readback(dict(row)), "status": "BOUND",
+            "created": True, "idempotent": False}
+
+
+# ── 只读回读 ───────────────────────────────────────────────────────────────
+def get_binding(op_id: str, db_path: Path | None = None) -> dict | None:
+    """按 ``op_id`` 回读绑定事实（项目标识 + 授权出处 + 校验指纹）。"""
+    conn = mf._connect(db_path)
+    _ensure_schema(conn)
+    row = conn.execute(
+        "SELECT * FROM dd_v1_project_bindings WHERE op_id=?", (op_id,)
+    ).fetchone()
+    return _binding_readback(dict(row)) if row else None
+
+
+def get_binding_by_record(record_uid: str, db_path: Path | None = None) -> dict | None:
+    """按记录回读绑定事实。"""
+    conn = mf._connect(db_path)
+    _ensure_schema(conn)
+    row = conn.execute(
+        "SELECT * FROM dd_v1_project_bindings WHERE record_uid=?", (record_uid,)
+    ).fetchone()
+    return _binding_readback(dict(row)) if row else None
+
+
+def list_bindings(library_id: str = "", db_path: Path | None = None) -> list[dict]:
+    """列出绑定事实（可按 library_id 过滤）。"""
+    conn = mf._connect(db_path)
+    _ensure_schema(conn)
+    if library_id:
+        rows = conn.execute(
+            "SELECT * FROM dd_v1_project_bindings WHERE library_id=? ORDER BY bound_at",
+            (library_id,),
+        )
+    else:
+        rows = conn.execute(
+            "SELECT * FROM dd_v1_project_bindings ORDER BY bound_at")
+    return [_binding_readback(dict(r)) for r in rows]
+
+
+def bindings_count(db_path: Path | None = None) -> int:
+    """绑定事实条数（幂等读数用）。"""
+    conn = mf._connect(db_path)
+    _ensure_schema(conn)
+    return conn.execute(
+        "SELECT COUNT(*) c FROM dd_v1_project_bindings"
+    ).fetchone()["c"]

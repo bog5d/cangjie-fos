@@ -1,0 +1,14 @@
+=== A1 WP-A1 全量回归（本工作树）===
+命令：cd backend && .venv/bin/python -m pytest tests/ -p no:cacheprovider --ignore=tests/test_doctor_script.py --junitxml=docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-full-junit.xml -q
+退出码：1（7 条失败全部为环境缺凭据/缺可选依赖，见下）
+
+FAILED tests/test_dd_material_architecture.py::TestPhase1FullText::test_refine_overrides_confidence_when_not_satisfied
+FAILED tests/test_dd_material_architecture.py::TestPhase1FullText::test_refine_confirms_when_satisfied
+FAILED tests/test_dd_material_architecture.py::TestPhase2Verdict::test_verdict_assigned_without_content_no_llm
+FAILED tests/test_dd_material_architecture.py::TestPhase2Verdict::test_refine_circuit_breaker_on_llm_down
+FAILED tests/test_dd_redteam.py::TestPromptInjection::test_refine_zero_overlap_clamps_even_if_model_says_green
+FAILED tests/test_dd_redteam.py::TestPromptInjection::test_refine_keeps_green_when_overlap_real
+FAILED tests/test_dd_v1_docling_adapter.py::test_docling_failure_degrades_to_existing_extractor
+
+junit 读数：tests=1481 failures=7 errors=0 skipped=5 ⇒ passed=1469
+失败原因（原文）：openai.OpenAIError: Missing credentials ... / AssertionError: Docling 崩了必须降级，不能整条链失败
