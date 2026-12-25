@@ -65,7 +65,30 @@ def server_key(tmp_path, monkeypatch):
 
 @pytest.fixture()
 def db(tmp_path):
-    return tmp_path / "_dp" / "manifest.sqlite"
+    """**合法授权**的材料库 + 权威登记所在的同一个 Manifest 库。
+
+    R73-A1-01：绑定点的原授权域硬门要求该库在 Manifest 授权登记
+    （``dd_v1_libraries``）里**存在且未撤销** ⇒ 未登记的库不得绑定。
+    """
+    path = tmp_path / "_dp" / "manifest.sqlite"
+    root = tmp_path / "_root_lib"
+    root.mkdir(parents=True, exist_ok=True)
+    mf.register_library(
+        LIB, str(root), "SYNTH-AUTHORITY-SERVER",
+        display_name="SYNTH-DISPLAY-LIB-A1", db_path=path,
+    )
+    return path
+
+
+def _grant(db, project_id=PROJECT_ID, **kwargs):
+    """签发凭证：**服务端持有权威登记**（``db_path``）⇒ 签发时把授权域定死。
+
+    R73-A1-01：授权域必须在**签发时**按可信授权登记唯一确定并签进载荷，
+    绑定点不再用可变登记推断（授权者推断／len(raw)==1 回退都不是不可变事实）。
+    """
+    return rq.issue_authorization_grant(
+        project_id, "SYNTH-AUTHORITY-SERVER", db_path=db, **kwargs
+    )
 
 
 def _ingest(db, library_id=LIB, source_ref=RECORD_REF, raw_text=RAW_TEXT) -> str:
@@ -99,7 +122,7 @@ def test_register_entity_rejects_empty_source_ref(db):
 def test_binding_reuses_same_source_ref_hard_gate(db, server_key):
     """绑定路径复用登记硬门：记录没有权威出处 ⇒ ValueError（不是别的异常）。"""
     uid = _ingest(db, source_ref="")
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     _register_root(db)
     with pytest.raises(ValueError) as ei:
         rq.bind_record_to_authorized_project(
@@ -114,7 +137,7 @@ def test_binding_hard_gate_is_same_implementation(db, server_key):
     with pytest.raises(ValueError) as reg:
         rq.register_entity(LIB, PROJECT_ID, "SYNTH-X", source_ref="  ", db_path=db)
     uid = _ingest(db, source_ref="")
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     with pytest.raises(ValueError) as bind:
         rq.bind_record_to_authorized_project(
             uid, PROJECT_ID, grant["token"], op_id="op-synth-002", db_path=db,
@@ -142,7 +165,7 @@ def test_binding_source_mismatch_rejected(db, server_key):
     """记录与项目的权威出处不一致 ⇒ 拒绝（不得手写归属冒充授权）。"""
     uid = _ingest(db, source_ref=RECORD_REF)
     _register_root(db, entity_id=PROJECT_ID, source_ref=OTHER_REF)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     with pytest.raises(rq.BindingRejected) as ei:
         rq.bind_record_to_authorized_project(
             uid, PROJECT_ID, grant["token"], op_id="op-synth-004", db_path=db,
@@ -180,8 +203,7 @@ def test_binding_requires_grant_matching_project(db, server_key):
 def test_same_op_id_repeat_submission_adds_nothing(db, server_key):
     uid = _ingest(db)
     _register_root(db)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER",
-                                          grant_id="SYNTH-GRANT-0001")
+    grant = _grant(db, grant_id="SYNTH-GRANT-0001")
     before = rq.bindings_count(db_path=db)
     first = rq.bind_record_to_authorized_project(
         uid, PROJECT_ID, grant["token"], op_id="op-synth-100", db_path=db)
@@ -199,8 +221,8 @@ def test_same_op_id_with_different_content_is_rejected(db, server_key):
     uid = _ingest(db)
     _register_root(db)
     _register_root(db, entity_id=OTHER_PROJECT_ID)
-    grant_a = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
-    grant_b = rq.issue_authorization_grant(OTHER_PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant_a = _grant(db)
+    grant_b = _grant(db, project_id=OTHER_PROJECT_ID)
     rq.bind_record_to_authorized_project(
         uid, PROJECT_ID, grant_a["token"], op_id="op-synth-101", db_path=db)
     with pytest.raises(rq.BindingRejected) as ei:
@@ -214,7 +236,7 @@ def test_derived_op_id_is_idempotent(db, server_key):
     """op_id 省略时按绑定事实派生 ⇒ 重复提交仍 0 新增。"""
     uid = _ingest(db)
     _register_root(db)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     a = rq.bind_record_to_authorized_project(uid, PROJECT_ID, grant["token"], db_path=db)
     b = rq.bind_record_to_authorized_project(uid, PROJECT_ID, grant["token"], db_path=db)
     assert a["op_id"] == b["op_id"]
@@ -226,7 +248,7 @@ def test_derived_op_id_is_idempotent(db, server_key):
 def test_caller_supplied_authorized_by_is_rejected(db, server_key):
     uid = _ingest(db)
     _register_root(db)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     with pytest.raises(rq.BindingRejected) as ei:
         rq.bind_record_to_authorized_project(
             uid, PROJECT_ID, grant["token"], op_id="op-synth-200",
@@ -265,7 +287,7 @@ def test_without_server_key_cannot_issue_or_verify(db, tmp_path, monkeypatch):
     uid = _ingest(db)
     _register_root(db)
     with pytest.raises(rq.BindingRejected) as ei:
-        rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+        _grant(db)
     assert ei.value.reason == "SERVER_SIGNING_KEY_UNAVAILABLE"
     with pytest.raises(rq.BindingRejected) as ei2:
         rq.bind_record_to_authorized_project(
@@ -277,8 +299,7 @@ def test_production_scope_grant_is_rejected(db, server_key):
     """正式入口未开放：生产范围凭证一律拒绝。"""
     uid = _ingest(db)
     _register_root(db)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER",
-                                          scope=rq.SCOPE_PRODUCTION)
+    grant = _grant(db, scope=rq.SCOPE_PRODUCTION)
     with pytest.raises(rq.BindingRejected) as ei:
         rq.bind_record_to_authorized_project(
             uid, PROJECT_ID, grant["token"], op_id="op-synth-203", db_path=db)
@@ -305,8 +326,7 @@ def test_formal_entry_is_not_wired_to_any_api_or_tool():
 def test_binding_is_readable_back(db, server_key):
     uid = _ingest(db)
     _register_root(db)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER",
-                                          grant_id="SYNTH-GRANT-0002")
+    grant = _grant(db, grant_id="SYNTH-GRANT-0002")
     bound = rq.bind_record_to_authorized_project(
         uid, PROJECT_ID, grant["token"], op_id="op-synth-300", db_path=db)
 
@@ -328,7 +348,7 @@ def test_fingerprint_changes_when_authority_source_changes(db, server_key):
     """指纹绑定权威出处：换一个权威登记来源 ⇒ 绑定被拒，不是「悄悄改指纹」。"""
     uid = _ingest(db, source_ref=RECORD_REF)
     _register_root(db, source_ref=RECORD_REF)
-    grant = rq.issue_authorization_grant(PROJECT_ID, "SYNTH-AUTHORITY-SERVER")
+    grant = _grant(db)
     rq.bind_record_to_authorized_project(
         uid, PROJECT_ID, grant["token"], op_id="op-synth-301", db_path=db)
     _register_root(db, source_ref=OTHER_REF)   # 权威登记被改写

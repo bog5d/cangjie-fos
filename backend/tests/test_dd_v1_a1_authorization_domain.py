@@ -161,8 +161,12 @@ def test_counterexample_a_bare_project_id_grant_cannot_cross_libraries(
 ):
     """反例 A 变体：**裸项目 ID** 的凭证在多库同名时不得串权（不确定即拒）。
 
-    权威登记证明项目 ID **仅库内唯一** ⇒ 裸项目 ID 不是授权域。
-    绑定点必须把它**唯一收窄**；收窄不出来 ⇒ 拒绝。
+    R73-A1-01：**授权域在签发时**按可信授权登记（库的活动授权 ＋ 授权者）
+    唯一确定并**签进签名载荷**；绑定期只校验签名确定的域，
+    **不再**拿可变登记去推断（推断 ⇒ 授权域可被事后重解释）。
+
+    所以：签发即得唯一授权域（授权者 AUTHORITY_A 只对应 LIB_A）⇒
+    该凭证**只覆盖 A 库** ⇒ 绑 B 库记录必被拒，绑 A 库记录仍正常。
     """
     _register_library(db, LIB_A, AUTHORITY_A, tmp_path)
     _register_library(db, LIB_B, AUTHORITY_B, tmp_path)
@@ -175,10 +179,11 @@ def test_counterexample_a_bare_project_id_grant_cannot_cross_libraries(
     grant = rq.issue_authorization_grant(
         PROJECT_ID, AUTHORITY_A, grant_id="SYNTH-GRANT-A1-BARE", db_path=db,
     )
-    assert grant["library_id"] == ""          # 裸项目 ID ⇒ 无库域
-    assert grant["source_ref"] == ""
+    # R73：签发时即按可信授权登记唯一收窄，并**签进载荷**（事后不可重解释）。
+    assert grant["library_id"] == LIB_A
+    assert grant["source_ref"] == SOURCE_A
 
-    # B 库不得被 A 的授权者授权 ⇒ 拒绝（凭证按授权者唯一收窄到 A 库 ⇒ 库不一致）。
+    # B 库不得被 A 的授权者授权 ⇒ 拒绝（签名域锁定在 A ⇒ 库不一致）。
     with pytest.raises(rq.BindingRejected) as ei:
         rq.bind_record_to_authorized_project(
             uid_b, PROJECT_ID, grant["token"], op_id="op-synth-bare-b", db_path=db,
@@ -190,7 +195,7 @@ def test_counterexample_a_bare_project_id_grant_cannot_cross_libraries(
     }
     assert rq.bindings_count(db_path=db) == 0
 
-    # A 库仍可绑定：授权者 + 权威登记把它**唯一收窄**到 A。
+    # A 库仍可绑定：签发时确定的授权域就是 A（同域合法路径未被误伤）。
     bound_a = rq.bind_record_to_authorized_project(
         uid_a, PROJECT_ID, grant["token"], op_id="op-synth-bare-a", db_path=db,
     )

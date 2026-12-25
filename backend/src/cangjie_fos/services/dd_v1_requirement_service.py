@@ -677,8 +677,19 @@ def obligation_quality(library_id: str, db_path: Path | None = None) -> dict:
 #    **库 + 项目 + 权威来源**（``library_id`` / ``project_id`` / ``source_ref``）。
 #    原因：``dd_v1_entities`` 主键是 ``(library_id, entity_id)`` ⇒ **实体 ID 仅库内唯一**；
 #    只带 ``project_id`` 的凭证无法区分「A 库的同名项目」与「B 库的同名项目」⇒ 跨库串权。
-#    绑定点**再次校验**：库当前**未撤销**（Manifest 活动授权）、库/项目/来源三者一致；
-#    **不确定即拒**（同名项目跨多库 ⇒ 拒绝签发/拒绝绑定），不匹配即拒。
+#
+# 5a. **授权域只认签名载荷里的那一份（R73-A1-01 硬门）。**
+#     绑定点**只**校验：签名确定的库/来源 ＋ 该库**当前**的活动授权登记。
+#     **不得**在绑定时用可变登记（``dd_v1_libraries.authorized_by``、
+#     ``dd_v1_entities`` 的登记集合）去**推断/补齐**签名空域：
+#     登记可被 ``mf.register_library`` / ``rq.register_entity`` 事后改写 ⇒
+#     用它推断等于「授权域事后被重解释」（旧凭证会漂到另一个库）。
+#     签发时若无法唯一确定授权域 ⇒ 签发物**不可用于绑定**（绑定点直接拒）。
+#
+# 5b. **活动授权读取必须存在且未撤销，读取失败即拒（R73-A1-01 硬门）。**
+#     「未撤销」≠「活动授权」：库**必须**在 Manifest 授权登记（``dd_v1_libraries``）
+#     里有行且未撤销才算活动授权；查无行（未登记）与读取异常（SQLite 错误）
+#     **一律按未授权处理**（fail-closed），不得当成「未撤销 ⇒ 活动授权」。
 
 AUTH_KEY_ENV = "CANGJIE_DD_V1_AUTH_KEY_FILE"
 AUTH_KEY_FILENAME = "auth_signing.key"
@@ -763,9 +774,9 @@ def _grant_payload_bytes(grant: dict) -> bytes:
     ⇒ 实体 ID **仅库内唯一**。只带 `project_id` 的凭证在两个库同名项目之间
     无法区分授权域 ⇒ 跨库串权（这是 R67-A1-01 判定的根因）。
 
-    ``library_id`` / ``source_ref`` 允许为空串：此时凭证只带**弱授权域**，
-    绑定点必须靠权威登记把域**唯一收窄**出来（见 :func:`_resolve_grant_library`）；
-    收窄不出来 ⇒ **不确定即拒**。
+    ``library_id`` / ``source_ref`` 允许为空串——那是**签发时没能唯一确定授权域**
+    的情形（R73-A1-01）：此时该凭证**不可用于绑定**，绑定点直接拒
+    （见 :func:`_check_authorization_domain`）。绑定点**不会**拿可变登记去补空域。
     """
     fields = (
         "grant_id", "project_id", "library_id", "source_ref",
@@ -806,11 +817,18 @@ def issue_authorization_grant(
 
     凭证载荷绑定的是**完整授权域**，不是裸的 ``project_id``：
 
-    - ``library_id``：**授权覆盖哪个库**。留空 ⇒ 退化为「按项目名唯一解析」，
-      仅当该项目在权威登记中**全局唯一**（只登记在一个库）时才是明确的授权域；
-      同名项目登记在多个库 ⇒ **拒绝签发**（不确定即拒），调用方必须指明库。
+    - ``library_id``：**授权覆盖哪个库**。留空 ⇒ 由服务端在**签发时**按可信授权登记
+      （``dd_v1_libraries`` 活动授权 ＋ ``dd_v1_entities`` 项目登记）唯一确定：
+      候选库 = 该库**当前活动授权**（已登记且未撤销）且登记了该项目，
+      其中**授权者等于本签发主体**的库必须**唯一**；唯一 ⇒ 把它与其权威出处**签进载荷**。
+      定不下来 ⇒ 留空 ⇒ 该凭证**不可用于绑定**（绑定点按「无可信授权域」拒）。
     - ``source_ref``：**可信权威来源**（该库该项目的权威出处）。留空 ⇒ 由服务端
       从权威登记（``dd_v1_entities``）解析；解析不到 ⇒ 必须显式给出。
+
+    **为什么必须在签发时定死**：绑定点的登记（``dd_v1_libraries.authorized_by``、
+    ``dd_v1_entities`` 的登记集合）**可被事后改写** ⇒ 在绑定时用它推断授权域，
+    等于让旧凭证的授权域**事后被重解释**（R73-A1-01 根因 2）。
+    签发时确定并签入载荷 ⇒ 授权域此后**不可变**。
 
     注意：本函数是**签发方**的接口（服务端持有私钥才跑得起来），
     与调用方接口 :func:`bind_record_to_authorized_project` 是两件事——
@@ -828,16 +846,16 @@ def issue_authorization_grant(
     lib = (library_id or "").strip()
     src = (source_ref or "").strip()
     if db_path is not None and (not src or not lib):
-        # 服务端持有权威登记 ⇒ 把授权域**解析成明确的一份**并写进签名载荷。
-        # 解析不到（未登记 / 多库同名）⇒ 留空 ⇒ 由绑定点按「不确定即拒」处理。
+        # 服务端持有权威登记 ⇒ 把授权域**在签发时**解析成明确的一份并写进签名载荷。
+        # 解析不到（未登记 / 授权者不唯一 / 库非活动授权）⇒ 留空
+        # ⇒ 该凭证不可用于绑定（绑定点按「无可信授权域」拒）。
         conn = mf._connect(db_path)
         _ensure_schema(conn)
-        if not lib:
-            owners = _owner_libraries(conn, pid)
-            if len(owners) == 1:
-                lib = next(iter(owners))
-        if not src and lib:
-            src = _registered_source_ref(conn, lib, pid)
+        resolved_lib, resolved_src = _resolve_signing_domain(
+            conn, pid, who, lib, src,
+        )
+        lib = resolved_lib or lib
+        src = resolved_src or src
     grant = {
         "grant_id": (grant_id or "").strip() or f"grant-{uuid.uuid4().hex[:16]}",
         "project_id": pid,
@@ -850,15 +868,6 @@ def issue_authorization_grant(
     payload = _grant_payload_bytes(grant)
     token = _encode_grant(payload, _sign_payload(payload, key))
     return {**grant, "token": token}
-
-
-def _owner_libraries(conn, project_id: str) -> set[str]:
-    """权威登记里把该项目登记为集团根的**库集合**。
-
-    ``dd_v1_entities`` 主键是 ``(library_id, entity_id)`` ⇒ 同一 ``entity_id``
-    可以同时存在于多个库 ⇒ 「项目 ID」本身**不是**全局唯一标识。
-    """
-    return {lib for lib, _src in _project_registrations(conn, project_id)}
 
 
 def _project_registrations(conn, project_id: str) -> list[tuple[str, str]]:
@@ -887,11 +896,26 @@ def _library_authorized_by(conn, library_id: str) -> str:
     return ((row["authorized_by"] if row else "") or "").strip()
 
 
-def _library_revoked(conn, library_id: str) -> bool:
-    """该库当前是否**已撤销**（Manifest 活动授权的撤销状态）。
+# ── Manifest 活动授权读取结果（R73-A1-01 硬门）────────────────────────────
+# 「未撤销」**不等于**「活动授权」：库必须**已登记**且**未撤销**才算活动授权。
+AUTH_ACTIVE = "ACTIVE"                # 已登记且未撤销 ⇒ 活动授权
+AUTH_REVOKED = "REVOKED"              # 已登记但已撤销
+AUTH_NOT_REGISTERED = "NOT_REGISTERED"  # 从未登记（查无行）
+AUTH_READ_FAILED = "READ_FAILED"      # 读取异常（SQLite 错误）
 
-    未在 Manifest 登记过的库没有撤销记录 ⇒ 返回 False（不冒充「已撤销」，
-    也不冒充「已授权」——未登记的库另由授权域校验裁决）。
+
+def _library_authorization_state(conn, library_id: str) -> str:
+    """Manifest 活动授权登记的**当前状态**（fail-closed）。
+
+    语义（R73-A1-01）：
+
+    - 查无行 ⇒ ``AUTH_NOT_REGISTERED``：**从未授权**的库按**未授权**处理。
+      旧实现把「查无行」当成「未撤销 ⇒ 活动授权」，等于把「没授权」当成
+      「有授权」——这是 R73-A1-01 根因 1。
+    - 有行但 ``revoked_at`` 非空 ⇒ ``AUTH_REVOKED``。
+    - 读取异常（``sqlite3.Error``）⇒ ``AUTH_READ_FAILED``：**读取失败即拒**，
+      绝不能把「读不到」当成「没撤销」。
+    - 有行且未撤销 ⇒ ``AUTH_ACTIVE``（唯一放行态）。
     """
     try:
         row = conn.execute(
@@ -899,8 +923,10 @@ def _library_revoked(conn, library_id: str) -> bool:
             (library_id,),
         ).fetchone()
     except sqlite3.Error:
-        return False
-    return bool(row) and row["revoked_at"] is not None
+        return AUTH_READ_FAILED
+    if row is None:
+        return AUTH_NOT_REGISTERED
+    return AUTH_REVOKED if row["revoked_at"] is not None else AUTH_ACTIVE
 
 
 def _registered_source_ref(conn, library_id: str, project_id: str) -> str:
@@ -1002,53 +1028,52 @@ def _binding_readback(row: dict) -> dict:
 
 
 # ── 绑定入口（调用方接口）──────────────────────────────────────────────────
-def _resolve_grant_library(conn, grant: dict, project_id: str) -> str:
-    """解析**凭证覆盖的库**（授权域里的「库」这一维）。
+def _resolve_signing_domain(
+    conn,
+    project_id: str,
+    issuer: str,
+    want_lib: str = "",
+    want_src: str = "",
+) -> tuple[str, str]:
+    """**签发时**确定授权域：``(library_id, source_ref)``——结果会被**签进载荷**。
 
-    解析信号按**从强到弱**排列，任何一层给出唯一结果就采用；都定不下来
-    ⇒ **不确定即拒**（绝不猜）：
+    分层收窄（由强到弱），任何一层给出**唯一**结果就采用；都定不下来
+    ⇒ 返回 ``("", "")`` ⇒ 该凭证**不可用于绑定**（绑定点按「无可信授权域」拒）：
 
-    1. ``grant.library_id``：凭证里显式签名的库（最强）。
-    2. ``grant.source_ref``：凭证里显式签名的权威来源 ⇒ 在同名项目的登记项里
-       按来源收窄。
-    3. ``grant.authorized_by``：凭证的授权主体 ⇒ 与 **Manifest 活动授权**
-       （``dd_v1_libraries.authorized_by``）比对收窄。
-    4. 权威登记（``dd_v1_entities``）证明该项目**只登记在一个库**
-       ⇒ 裸项目 ID 经权威证实是全局唯一标识（``dd_v1_entities`` 主键是
-       ``(library_id, entity_id)``，项目 ID **仅库内唯一** ⇒ 多库同名时
-       第 4 层不成立，必须靠 1~3 层收窄）。
+    1. ``want_lib``：调用方**显式指定**的库（最强）。
+    2. 候选 = 三件事都成立者：
+       a. 该库在权威主体登记（``dd_v1_entities``）里把该项目登记为**集团根**；
+       b. 该库在 Manifest 授权登记（``dd_v1_libraries``）里**当前活动授权**
+          （已登记且未撤销）——未登记/已撤销/读不到的库**不算候选**；
+       c. 该库登记的**授权者**等于本次签发主体 ``issuer``——
+          否则这份凭证等于替「无权授权该库的主体」签了字，不可信。
+    3. ``want_src`` 非空 ⇒ 先按权威出处收窄。
+    4. 候选仍多于一个 ⇒ **不确定即拒**（返回空域，不猜）。
 
-    ``dd_v1_libraries`` 与 ``dd_v1_entities`` 同库（都走 ``mf._connect``），
-    这里查的是**同一个连接**。
+    **为什么必须在签发时定死**：绑定点的登记（``dd_v1_libraries.authorized_by``、
+    ``dd_v1_entities`` 的登记集合）**可被事后改写** ⇒ 在绑定时用它推断授权域，
+    等于让旧凭证的授权域**事后被重解释**（R73-A1-01 根因 2：
+    ``mf.register_library`` 重登记后，旧凭证漂到了另一个库）。
+    签发时确定并签入载荷 ⇒ 授权域此后**不可变**。
     """
-    grant_lib = (grant.get("library_id") or "").strip()
-    if grant_lib:
-        return grant_lib
+    if want_lib:
+        lib = want_lib
+        src = want_src or _registered_source_ref(conn, lib, project_id)
+        return lib, src
 
-    raw = _project_registrations(conn, project_id)          # [(lib, src)]
-    grant_src = (grant.get("source_ref") or "").strip()
-    if grant_src:
-        narrowed = [lib for lib, src in raw if src == grant_src]
-        if len(narrowed) == 1:
-            return narrowed[0]
-
-    issuer = (grant.get("authorized_by") or "").strip()
-    if issuer:
-        by_auth = [
-            lib for lib, _src in raw
-            if _library_authorized_by(conn, lib) == issuer
-        ]
-        if len(by_auth) == 1:
-            return by_auth[0]
-
-    if len(raw) == 1:
-        return raw[0][0]
-
-    raise BindingRejected(
-        "AUTHORIZATION_DOMAIN_AMBIGUOUS",
-        f"同名项目 ID 在多个库登记（{sorted(lib for lib, _ in raw)}）："
-        f"凭证未指明授权库/来源，授权者也无法唯一收窄（不确定即拒）",
-    )
+    candidates = [
+        (lib, src) for lib, src in _project_registrations(conn, project_id)
+        if _library_authorization_state(conn, lib) == AUTH_ACTIVE
+        and _library_authorized_by(conn, lib) == issuer
+    ]
+    if want_src:
+        candidates = [(lib, src) for lib, src in candidates if src == want_src]
+    if len(candidates) != 1:
+        return "", ""
+    lib, src = candidates[0]
+    if not src:
+        src = _registered_source_ref(conn, lib, project_id)
+    return lib, src
 
 
 def _check_authorization_domain(
@@ -1058,36 +1083,43 @@ def _check_authorization_domain(
     conn,
     db_path: Path | None = None,
 ) -> None:
-    """绑定点**再次校验**授权域：库 + 项目 + 权威来源三者一致，且库当前未撤销。
+    """绑定点**复核**授权域：签名确定的域必须完整、逐项一致，且库当前活动授权。
 
-    这是 R67-A1-01 的硬门。凭证载荷已绑定 ``library_id`` / ``project_id`` /
-    ``source_ref``；绑定时必须逐项复核：
+    这是 R67-A1-01 的硬门，R73-A1-01 在其上收紧两点。
 
-    - 凭证覆盖的库必须等于请求记录的库 ⇒ **跨库串权被拒**（反例 A）。
-    - 凭证绑定的权威来源必须等于该库该项目的权威登记出处 ⇒ 来源不一致被拒。
-    - 该库必须**当前未撤销**（复用 Manifest 的活动授权）⇒ 撤权库被拒（反例 B）。
+    - ① **签名域必须完整**：凭证载荷里的 ``library_id`` 与 ``source_ref``
+      都必须非空。空 ⇒ **无可信授权域 ⇒ 拒**（``AUTHORIZATION_DOMAIN_UNRESOLVED``）。
+      绑定点**不再**用可变登记去补签名空域（旧实现的「按授权者收窄」与
+      「len(raw)==1 回退」都基于可变登记 ⇒ 授权域会被事后重解释）。
+    - ② **逐项一致**：凭证覆盖的库 == 记录所属库（否则跨库串权被拒）；
+      凭证绑定的权威来源 == 该库该项目的权威登记出处 == 记录的权威出处。
+    - ③ **当前活动授权**：该库必须在 Manifest 授权登记里**存在且未撤销**；
+      **查无行（未登记）与读取异常一律按未授权处理**（fail-closed）。
 
     拒绝一律抛 :class:`BindingRejected`（状态恒为 REJECTED，不留半成功）。
     """
     pid = grant.get("project_id") or ""
 
-    # ① 库：凭证覆盖的库 == 记录所属库（跨库串权硬门）。
-    domain_lib = _resolve_grant_library(conn, grant, pid)
-    if domain_lib != library_id:
+    # ① 签名域必须完整 —— 空域无可信授权事实 ⇒ 拒（不再推断补齐）。
+    grant_lib = (grant.get("library_id") or "").strip()
+    grant_src = (grant.get("source_ref") or "").strip()
+    if not grant_lib or not grant_src:
+        raise BindingRejected(
+            "AUTHORIZATION_DOMAIN_UNRESOLVED",
+            f"授权凭证未签入完整授权域（库={grant_lib!r} 来源={grant_src!r}）："
+            f"无可信授权域即拒（授权域必须在签发时确定并签入）",
+        )
+
+    # ② 库：凭证覆盖的库 == 记录所属库（跨库串权硬门）。
+    if grant_lib != library_id:
         raise BindingRejected(
             "AUTHORIZATION_LIBRARY_MISMATCH",
             f"授权凭证覆盖的库与请求记录所属库不一致："
-            f"凭证库={domain_lib}，记录库={library_id}（跨库串权一律拒绝）",
+            f"凭证库={grant_lib}，记录库={library_id}（跨库串权一律拒绝）",
         )
 
-    # ② 来源：凭证绑定的来源 == 该库该项目的权威登记出处 == 记录的权威出处。
+    # ③ 来源：凭证绑定的来源 == 该库该项目的权威登记出处 == 记录的权威出处。
     registered_src = _registered_source_ref(conn, library_id, pid)
-    grant_src = (grant.get("source_ref") or "").strip() or registered_src
-    if not grant_src:
-        raise BindingRejected(
-            "AUTHORIZATION_SOURCE_UNRESOLVED",
-            f"无法确定项目 {pid} 在库 {library_id} 的权威来源（不确定即拒）",
-        )
     if grant_src != registered_src or grant_src != project_source_ref:
         raise BindingRejected(
             "AUTHORIZATION_SOURCE_MISMATCH",
@@ -1096,11 +1128,23 @@ def _check_authorization_domain(
             f"记录出处={project_source_ref}",
         )
 
-    # ③ 库当前必须仍是**活动授权**（Manifest 的撤销状态）——复用既有权威源。
-    if _library_revoked(conn, library_id):
+    # ④ 当前活动授权：必须**存在**且未撤销（查无行 / 读取异常 ⇒ 未授权）。
+    state = _library_authorization_state(conn, library_id)
+    if state == AUTH_REVOKED:
         raise BindingRejected(
             "AUTHORIZATION_LIBRARY_REVOKED",
             f"材料库已撤销授权：{library_id}（撤权库不得再绑定）",
+        )
+    if state == AUTH_NOT_REGISTERED:
+        raise BindingRejected(
+            "AUTHORIZATION_LIBRARY_NOT_REGISTERED",
+            f"材料库未在 Manifest 授权登记中登记：{library_id}"
+            f"（未授权的库不得绑定）",
+        )
+    if state == AUTH_READ_FAILED:
+        raise BindingRejected(
+            "AUTHORIZATION_LIBRARY_STATE_UNREADABLE",
+            f"读取材料库授权状态失败：{library_id}（读取失败即拒）",
         )
 
 

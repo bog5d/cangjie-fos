@@ -1,0 +1,7 @@
+# A1 · R73-A1-01 回执指纹锚点（attempt8 席交卷）
+# 用途：result.json 自身的 SHA-256 无法自含（写入即改变），故在此外锚。
+# 复核命令：
+#   shasum -a 256 /Users/mac/cangjie-gm/data/inbox/T-DD-V1-REALINT-2026-WP-A1/result.json
+#   shasum -a 256 /Users/mac/cangjie-gm/data/inbox/T-DD-V1-REALINT-2026-WP-A1/DONE
+21f044751ae598d71f06593e48070c78f799643d670f7b5a0a44264a3d24fdfd  /Users/mac/cangjie-gm/data/inbox/T-DD-V1-REALINT-2026-WP-A1/result.json
+283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839  /Users/mac/cangjie-gm/data/inbox/T-DD-V1-REALINT-2026-WP-A1/DONE

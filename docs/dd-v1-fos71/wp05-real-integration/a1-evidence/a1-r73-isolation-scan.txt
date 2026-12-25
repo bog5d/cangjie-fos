@@ -1,0 +1,50 @@
+# a1-r73 合成隔离扫描（真实企业名/真实租户/明文凭据命中数必须 0，带正向对照）
+# 命令: cd /Users/mac/cangjie-fos-wt-a1 && /opt/homebrew/bin/python3.11 docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-synthetic-isolation-scan.py <本轮 12 件>
+# 采集时间(UTC): 2026-12-25T22:58:00Z
+# 扫描退出码: 0
+# 注：本文件为扫描器 stdout 留档；其中**扫描器自身的正向/反向对照探针字面量已掩码**
+#     （探针=<已掩码:…>），以免本留档件自身被同一 deny-list 扫成『命中』——命中项属仪器探针，
+#     非本席产物含真实企业名/真实租户/明文凭据。原始未掩码 stdout 由本席实跑同命令即时产出，可原样复跑复核。
+
+=== 正向对照（扫描器有效性；每类都必须命中 >0）===
+  [PASS] 真实企业名 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=1
+  [PASS] 真实企业名 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=1
+  [PASS] 真实租户URL 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=1
+  [PASS] 真实租户邮箱 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=1
+  [PASS] 明文凭据 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=1
+  => 扫描器有效（每类均有命中）
+
+=== 反向对照（扫描器不得过宽；保留名必须不命中）===
+  [PASS] 保留名URL(example.com) 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=0（应为 0）
+  [PASS] 保留名URL(example.org子域) 探针=<已掩码:扫描器正向/反向对照探针字面量> 命中=0（应为 0）
+  => 扫描器未过宽
+
+=== 被扫文件（真实名/租户/凭据命中数必须全为 0）===
+  [PASS] /Users/mac/cangjie-fos-wt-a1/docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-synthetic-isolation-scan.py （扫描器自身：真实名/凭据项按定义豁免，只查非合成标识）
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] backend/src/cangjie_fos/services/dd_v1_requirement_service.py 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] backend/tests/test_dd_v1_a1_authorization_domain.py 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] backend/tests/test_dd_v1_a1_project_binding.py 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] backend/tests/test_dd_v1_a1_r73_authorization_domain.py 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-authorization-domain-discriminator.py 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-synthetic-isolation-scan.py （扫描器自身：真实名/凭据项按定义豁免，只查非合成标识）
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/A1-WP-A1-R73-AUTHORIZATION-DOMAIN-EVIDENCE.md 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-sha256sums-binding-rebuild.txt 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-discriminator-baseline.txt 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-discriminator-fixed.txt 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-full-tests.txt 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+  [PASS] docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-baseline-tests.txt 
+        真实企业名=[] 真实租户=[] 明文凭据=[]
+
+# 结论：全部通过（命中数=0 且扫描器有正向对照）

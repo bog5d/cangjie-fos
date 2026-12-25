@@ -1,0 +1,33 @@
+# a1-r73 discriminator --fixed (修复后 = 工作树源码)
+# 命令: cd /Users/mac/cangjie-fos-wt-a1/backend && PYTHONPATH=src .venv/bin/python ../docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r73-authorization-domain-discriminator.py --fixed
+# 采集时间: 2026-12-25T22:11:57Z
+
+# mode=fixed
+# source=working tree backend/src/cangjie_fos/services/dd_v1_requirement_service.py
+# interpreter=/Users/mac/cangjie-fos-wt-a1/backend/.venv/bin/python (3.13.12)
+# started_at=2026-12-26T06:11:58+0800
+[PASS] 根因1·前置C未登记(get_library=None) :: get_library is None=True
+[PASS] 根因1·未登记库绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_NOT_REGISTERED
+[PASS] 根因1·零新增 :: before=0 after=0 delta=0（修复前 delta=+1）
+[PASS] 根因1b·前置读取真异常(sqlite3.Error) :: read_failed=True
+[PASS] 根因1b·读取异常绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_STATE_UNREADABLE
+[PASS] 根因1b·零新增 :: before=0 after=0 delta=0（修复前 delta=+1）
+[PASS] 根因2·签发后签名域已定死 :: library_id='SYNTH-LIB-R73-A' source_ref='SYNTH-AUTH-REGISTRY-R73-A'
+[PASS] 根因2·重登记后旧凭证绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH
+[PASS] 根因2·零新增 :: before=0 after=0 delta=0（修复前 delta=+1）
+[PASS] 根因2b·前置签名域为空 :: library_id='' source_ref=''
+[PASS] 根因2b·空签名域绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED
+[PASS] 根因2b·零新增 :: before=0 after=0 delta=0（修复前 delta=+1）
+[PASS] 反例A·A库绑定正常(BOUND/created=true) :: ok=True status=BOUND reason=
+[PASS] 反例A·B库绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH
+[PASS] 反例A·总数仍为1 :: bindings_count=1（修复前=2）
+[PASS] 反例B·撤销前同域绑定正常(BOUND) :: ok=True status=BOUND reason=
+[PASS] 反例B·撤销后manifest.get_library=None :: get_library is None=True
+[PASS] 反例B·撤权库既有凭证再绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED
+[PASS] 反例B·零新增 :: before=1 after=1 delta=0（修复前 delta=+1）
+[PASS] 同域·绑定BOUND/created=true :: ok=True status=BOUND reason= count 0->1
+[PASS] 同域·重复同op ALREADY_BOUND/created=false :: ok=True status=ALREADY_BOUND reason= count 1->1
+[PASS] 同域·production范围仍拒绝 :: rejected=True status=REJECTED reason=PRODUCTION_SCOPE_NOT_ENABLED count=1
+# summary 22/22 PASS
+# json {"mode": "fixed", "passed": 22, "total": 22, "cases": [{"name": "根因1·前置C未登记(get_library=None)", "passed": true, "detail": "get_library is None=True"}, {"name": "根因1·未登记库绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_NOT_REGISTERED"}, {"name": "根因1·零新增", "passed": true, "detail": "before=0 after=0 delta=0（修复前 delta=+1）"}, {"name": "根因1b·前置读取真异常(sqlite3.Error)", "passed": true, "detail": "read_failed=True"}, {"name": "根因1b·读取异常绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_STATE_UNREADABLE"}, {"name": "根因1b·零新增", "passed": true, "detail": "before=0 after=0 delta=0（修复前 delta=+1）"}, {"name": "根因2·签发后签名域已定死", "passed": true, "detail": "library_id='SYNTH-LIB-R73-A' source_ref='SYNTH-AUTH-REGISTRY-R73-A'"}, {"name": "根因2·重登记后旧凭证绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH"}, {"name": "根因2·零新增", "passed": true, "detail": "before=0 after=0 delta=0（修复前 delta=+1）"}, {"name": "根因2b·前置签名域为空", "passed": true, "detail": "library_id='' source_ref=''"}, {"name": "根因2b·空签名域绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED"}, {"name": "根因2b·零新增", "passed": true, "detail": "before=0 after=0 delta=0（修复前 delta=+1）"}, {"name": "反例A·A库绑定正常(BOUND/created=true)", "passed": true, "detail": "ok=True status=BOUND reason="}, {"name": "反例A·B库绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH"}, {"name": "反例A·总数仍为1", "passed": true, "detail": "bindings_count=1（修复前=2）"}, {"name": "反例B·撤销前同域绑定正常(BOUND)", "passed": true, "detail": "ok=True status=BOUND reason="}, {"name": "反例B·撤销后manifest.get_library=None", "passed": true, "detail": "get_library is None=True"}, {"name": "反例B·撤权库既有凭证再绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED"}, {"name": "反例B·零新增", "passed": true, "detail": "before=1 after=1 delta=0（修复前 delta=+1）"}, {"name": "同域·绑定BOUND/created=true", "passed": true, "detail": "ok=True status=BOUND reason= count 0->1"}, {"name": "同域·重复同op ALREADY_BOUND/created=false", "passed": true, "detail": "ok=True status=ALREADY_BOUND reason= count 1->1"}, {"name": "同域·production范围仍拒绝", "passed": true, "detail": "rejected=True status=REJECTED reason=PRODUCTION_SCOPE_NOT_ENABLED count=1"}]}
+FIXED_EXIT=0
