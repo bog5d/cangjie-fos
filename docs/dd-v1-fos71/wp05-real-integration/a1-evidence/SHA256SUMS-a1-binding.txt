@@ -1,20 +1,22 @@
 # WP-A1「记录 → 已授权项目绑定」本轮变更文件逐件 SHA-256
-# 基线父提交 = e432e3bde23c0e68898a13e41bcb8a4c49ed0e15（分支 feat/71-a1-wiring）
+# 基线父提交 = ad6baafe097e8d8eeb15cea6dfbd26dc464b0a4a（分支 feat/71-a1-wiring）
+#   本轮固定候选＝修复前基线；其父＝e432e3bde23c0e68898a13e41bcb8a4c49ed0e15
 # 校验：cd /Users/mac/cangjie-fos-wt-a1 && shasum -a 256 -c docs/dd-v1-fos71/wp05-real-integration/a1-evidence/SHA256SUMS-a1-binding.txt
-# [R73-A1-01 重建] 2026-12-25T22:55Z：本席按**真实产物**重建本清单（逐行指纹由脚本实算 sha256，非手抄）。
-#   重建前实测有 2 行 FAILED，如实登记如下（**未改判、未掩盖**；重建前原始读数留档于
-#   a1-r73-sha256sums-binding-rebuild.txt）：
+# [R76-A1-01 重建] 2026-12-26T00:35Z：本席按**真实产物**重建本清单（逐行指纹由脚本实算 sha256，非手抄）。
+#   重建前实测有 1 行 FAILED，如实登记如下（**未改判、未掩盖**；重建前原始读数留档于
+#   a1-r76-sha256sums-binding-rebuild.txt）：
 #   FAILED 行 1：backend/src/cangjie_fos/services/dd_v1_requirement_service.py
-#     旧指纹 52526128cee09a52e1625f33073823a7af4f128aed99056c21b6bac305c4ea5f
-#     新指纹 ced2d6954d5ac1c73460c4fa19b674cb1f1803a1d7711a7ab42a1648131608b3
-#     原因：本轮 R73-A1-01 授权域返修改写了该服务层文件（活动授权读取 fail-closed + 授权域签发时定死）
-#           ⇒ 旧指纹失效；**不是**产物缺失、**不是**校验器失效、**不是**失败项被改判。
-#   FAILED 行 2：backend/tests/test_dd_v1_a1_project_binding.py
-#     旧指纹 de9f942301d4805ead0406cd6d25fc6293b10b8b5fec5ca2bd68afb0fa8f4c16
-#     新指纹 5ff3c0428afae2c9c693a10509e73001f0889fefbabfd86ca6ce9b7c689b51c7
-#     原因：本轮改写了该测试文件（签发口径变化 + fixture 补登 Manifest 活动授权）⇒ 旧指纹失效；同上。
-#   既有轮次驱动脚本与日志**逐字未改** ⇒ 上一轮（R67）清单的其余 9 行 OK 项指纹与旧版逐字相同，未被打破。
-# 注：回执锚点件 a1-receipt-anchor-r73.txt（记录 result.json / DONE 的 SHA-256）**不在本清单内** ——
+#     旧指纹（上一轮 R73 清单登记）：ced2d6954d5ac1c73460c4fa19b674cb1f1803a1d7711a7ab42a1648131608b3
+#     新指纹（本轮真实产物）：e831318d9a3334ec88f5e6b61d22d95c53037445bd3024f4e6901466e6768714
+#     原因：本轮 R76-A1-01 授权域返修改写了该服务层文件（签发侧：所有签发一律沿可信 Manifest
+#           校验授权主体；绑定侧：复核签发授权事实仍适用——授权主体仍须是该库当前登记的授权主体、
+#           凭证签发不得早于当前授权登记时刻）⇒ 旧指纹失效。
+#           **不是**产物缺失、**不是**校验器失效、**不是**任何失败项被改判。
+#   其余 23 行 OK 项指纹与上一轮清单**逐字相同** ⇒ 上一轮（R73）清单的其余项**未被打破**。
+#   本轮新增条目 11 件（R76 新测试 + 判别器 + 证据日志 + junit + 重建留档 + 证据文档）。
+#   既有轮次驱动脚本与日志**逐字未改**（a1-binding-evidence-runner.py / a1-binding-*.log /
+#   a1-r73-* 全部保留旧指纹）⇒ 上一轮清单未被打破。
+# 注：回执锚点件（记录 result.json / DONE 的 SHA-256）**不在本清单内** ——
 #     其内容取决于 result.json 的 sha256，而 result.json 又登记本清单的 sha256 ⇒ 自含循环，故外锚不入表。
 #     该件由司仓按 `shasum -a 256` 现场复算核对。
 4f6dd1bc4c6836e2e40c16cc3c835c0a3828e15a3b100ac486d2b6f39ddf7075  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/A1-WP-A1-BINDING-EVIDENCE.md
@@ -26,7 +28,7 @@ ea59657b66167c87db4a5ac87eebe1f995f693efaa687b7f06915151472c502b  docs/dd-v1-fos
 cc46d99bc11b36ef762e7fde722dcbb970ee321cca9d7da569ead616621743a2  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-binding-baseline-discriminating.log
 820a77aaef668f6c7f5ee880251a7503e5fe1205f3995bfff5c428aed0c34652  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-targeted-junit.xml
 2596e8866113f9d9b254c2caf5f336b78185188351348f2d0f1fbb9aef7682d4  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-binding-full-junit.xml
-ced2d6954d5ac1c73460c4fa19b674cb1f1803a1d7711a7ab42a1648131608b3  backend/src/cangjie_fos/services/dd_v1_requirement_service.py
+e831318d9a3334ec88f5e6b61d22d95c53037445bd3024f4e6901466e6768714  backend/src/cangjie_fos/services/dd_v1_requirement_service.py
 5ff3c0428afae2c9c693a10509e73001f0889fefbabfd86ca6ce9b7c689b51c7  backend/tests/test_dd_v1_a1_project_binding.py
 2917c3b5f8948f153f2eb723a2cee53d49358f6787c151462cde51fccc59bad2  backend/tests/test_dd_v1_a1_authorization_domain.py
 99c1f8838de52db895d2545607a9ec3db5f79a18dbb8888d02cff4670087980a  backend/tests/test_dd_v1_a1_r73_authorization_domain.py
@@ -41,3 +43,15 @@ ccae7f09ba9d03d610755ead8495bba9aa77a4483147bdcca263e33ade9804b5  docs/dd-v1-fos
 afb149a563796ca76bac476531bdc48ed9df6322aed60c86922df930eccad5e3  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r73-full-junit.xml
 06ac45a72b0757f1261eecfae84de4bf269f30fe3cf892dbe17abd2f046e6d17  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r73-baseline-junit.xml
 6cbe19505bb8bcf0efb73e5b185af43df785adc2bbeb74155f8bf11e4d751fe3  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r73-targeted-junit.xml
+989750a85043e3cc75d43d3de16bc6f0e5ad7dca6ea3c70f70b9acd2cb739592  backend/tests/test_dd_v1_a1_r76_authorization_domain.py
+08aa33092ec77b297afc4bd511784a3efef2f602830e52172d372965866c2236  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/A1-WP-A1-R76-AUTHORIZATION-DOMAIN-EVIDENCE.md
+9b12af14f2ed210325b2d9d1d1abb4cb21860850abbf5a7143a971e80a7b0f52  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-authorization-domain-discriminator.py
+8669374f5c61b9f4d0b0974b419ad12cb313cca0d5271697f3e8ab90539e8324  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-discriminator-baseline.txt
+92cf83fccc22fa29896ebbfe0152d53af6b505fe9f6e0685c2b40c87129e0dce  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-discriminator-fixed.txt
+ff895406ed3f41ac665aacc3b5d2487b187214ad13a0b51bab083723243d90f5  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-targeted-tests.txt
+aa390cc4c9ebf94af322aa362b8da60f567425ece59969e7060ebe1860504443  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-full-tests.txt
+641e1fb21c497fe46f3514455ca7b21df3544cc64e337f0b907aac6605f0766e  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-baseline-tests.txt
+00f7686dcc1fab74b10ce463ee3a092b59405dc90bc4f8e65853dd46ab6826b7  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/a1-r76-sha256sums-binding-rebuild.txt
+bef50e2965c0e7ca6dc4817614c0066ada9905703a6ef351de9365c941ae7d73  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r76-targeted-junit.xml
+dde87728a90adf67e2966801a2f6d5ab13a280f61515e4494f640a724d8ae777  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r76-full-junit.xml
+2e6dec21309d309c797c44b4183462fa3de8b77f07861da3e118efa2c2f96544  docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r76-baseline-junit.xml

@@ -1,0 +1,30 @@
+# mode=fixed
+# source=working tree backend/src/cangjie_fos/services/dd_v1_requirement_service.py
+# interpreter=/Users/mac/cangjie-fos-wt-a1/backend/.venv/bin/python (3.13.12)
+# started_at=2026-12-26T08:38:04+0800
+[PASS] 根因1·前置首次同域绑定BOUND :: ok=True status=BOUND reason=NONE count=1
+[PASS] 根因1·撤权后旧凭证拒绝 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED count=1
+[PASS] 根因1·授权主体变更后旧凭证被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_SUBJECT_MISMATCH
+[PASS] 根因1·零新增（累计仍1） :: before=1 after=1 delta=0（修复前 delta=+1 ⇒ 累计 2）
+[PASS] 根因2·前置签发未抛异常 :: grant_id=SYNTH-GRANT-R76-RC2 signed_library='' signed_source=''
+[PASS] 根因2·完整显式域绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED
+[PASS] 根因2·零新增（count 仍 0） :: before=0 after=0 delta=0（修复前 delta=+1 ⇒ count1）
+[PASS] R73对照·前置库未登记(get_library=None) :: get_library is None=True
+[PASS] R73对照·未登记库绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_NOT_REGISTERED
+[PASS] R73对照·未登记库零新增 :: before=0 after=0
+[PASS] R73对照·空签名域绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED
+[PASS] R73对照·空域零新增 :: count=0
+[PASS] R73对照·同域A绑定BOUND :: ok=True status=BOUND reason=NONE count=1
+[PASS] R73对照·跨库同名项目被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH
+[PASS] R73对照·跨库零新增(count 仍1) :: count=1
+[PASS] R73对照·撤权库绑定被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED
+[PASS] R73对照·撤权零新增(count 仍1) :: count=1
+[PASS] R73对照·production范围被拒 :: rejected=True status=REJECTED reason=PRODUCTION_SCOPE_NOT_ENABLED
+[PASS] R73对照·production零新增(count 仍1) :: count=1
+[PASS] R73对照·正式入口保持关闭 :: FORMAL_ENTRY_ENABLED=False
+[PASS] R73对照·授权表读取异常被拒 :: rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_STATE_UNREADABLE
+[PASS] R73对照·读取异常零新增 :: before=0 after=0
+[PASS] 正对照·同域绑定BOUND/created=true :: status=BOUND created=True count 0->1
+[PASS] 正对照·重复同op ALREADY_BOUND/created=false且计数不变 :: status=ALREADY_BOUND created=False fingerprint_same=True count 1->1
+# summary 24/24 PASS
+# json {"mode": "fixed", "passed": 24, "total": 24, "cases": [{"name": "根因1·前置首次同域绑定BOUND", "passed": true, "detail": "ok=True status=BOUND reason=NONE count=1"}, {"name": "根因1·撤权后旧凭证拒绝", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED count=1"}, {"name": "根因1·授权主体变更后旧凭证被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_SUBJECT_MISMATCH"}, {"name": "根因1·零新增（累计仍1）", "passed": true, "detail": "before=1 after=1 delta=0（修复前 delta=+1 ⇒ 累计 2）"}, {"name": "根因2·前置签发未抛异常", "passed": true, "detail": "grant_id=SYNTH-GRANT-R76-RC2 signed_library='' signed_source=''"}, {"name": "根因2·完整显式域绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED"}, {"name": "根因2·零新增（count 仍 0）", "passed": true, "detail": "before=0 after=0 delta=0（修复前 delta=+1 ⇒ count1）"}, {"name": "R73对照·前置库未登记(get_library=None)", "passed": true, "detail": "get_library is None=True"}, {"name": "R73对照·未登记库绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_NOT_REGISTERED"}, {"name": "R73对照·未登记库零新增", "passed": true, "detail": "before=0 after=0"}, {"name": "R73对照·空签名域绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_DOMAIN_UNRESOLVED"}, {"name": "R73对照·空域零新增", "passed": true, "detail": "count=0"}, {"name": "R73对照·同域A绑定BOUND", "passed": true, "detail": "ok=True status=BOUND reason=NONE count=1"}, {"name": "R73对照·跨库同名项目被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_MISMATCH"}, {"name": "R73对照·跨库零新增(count 仍1)", "passed": true, "detail": "count=1"}, {"name": "R73对照·撤权库绑定被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_REVOKED"}, {"name": "R73对照·撤权零新增(count 仍1)", "passed": true, "detail": "count=1"}, {"name": "R73对照·production范围被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=PRODUCTION_SCOPE_NOT_ENABLED"}, {"name": "R73对照·production零新增(count 仍1)", "passed": true, "detail": "count=1"}, {"name": "R73对照·正式入口保持关闭", "passed": true, "detail": "FORMAL_ENTRY_ENABLED=False"}, {"name": "R73对照·授权表读取异常被拒", "passed": true, "detail": "rejected=True status=REJECTED reason=AUTHORIZATION_LIBRARY_STATE_UNREADABLE"}, {"name": "R73对照·读取异常零新增", "passed": true, "detail": "before=0 after=0"}, {"name": "正对照·同域绑定BOUND/created=true", "passed": true, "detail": "status=BOUND created=True count 0->1"}, {"name": "正对照·重复同op ALREADY_BOUND/created=false且计数不变", "passed": true, "detail": "status=ALREADY_BOUND created=False fingerprint_same=True count 1->1"}]}

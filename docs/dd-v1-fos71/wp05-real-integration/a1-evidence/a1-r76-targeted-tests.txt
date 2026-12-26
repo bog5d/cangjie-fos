@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+collected 38 items
+
+tests/test_dd_v1_a1_r76_authorization_domain.py ......                   [ 15%]
+tests/test_dd_v1_a1_r73_authorization_domain.py ........                 [ 36%]
+tests/test_dd_v1_a1_authorization_domain.py ......                       [ 52%]
+tests/test_dd_v1_a1_project_binding.py ..................                [100%]
+
+- generated xml file: /Users/mac/cangjie-fos-wt-a1/docs/dd-v1-fos71/wp05-real-integration/a1-evidence/pytest-wp-a1-r76-targeted-junit.xml -
+============================== 38 passed in 0.39s ==============================

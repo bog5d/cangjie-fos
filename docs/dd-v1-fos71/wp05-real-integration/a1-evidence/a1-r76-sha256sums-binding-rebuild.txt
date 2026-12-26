@@ -1,0 +1,27 @@
+# a1-r76 · SHA256SUMS-a1-binding.txt 重建前后核对（重建前 1 行 FAILED 的原始读数留档）
+# 采集时间(UTC): 2026-12-26T00:35:00Z
+# 工作树: /Users/mac/cangjie-fos-wt-a1  分支 feat/71-a1-wiring  HEAD=ad6baafe097e8d8eeb15cea6dfbd26dc464b0a4a
+# 固定候选(修复前基线): ad6baafe097e8d8eeb15cea6dfbd26dc464b0a4a  父=e432e3bde23c0e68898a13e41bcb8a4c49ed0e15
+# 权威返修入口事件: bog5d/cangjie-fos#71:8078647079@2026-12-25T23:07:27Z (Dot R76-A1-01, CHANGES_REQUIRED, P0)
+
+## 重建前实测（命令: cd /Users/mac/cangjie-fos-wt-a1 && shasum -a 256 -c docs/dd-v1-fos71/wp05-real-integration/a1-evidence/SHA256SUMS-a1-binding.txt）
+backend/src/cangjie_fos/services/dd_v1_requirement_service.py: FAILED
+shasum: WARNING: 1 computed checksums did NOT match
+
+## 逐行状态统计
+   1 FAILED
+  23 OK
+
+## FAILED 行如实登记（哪一行 / 为何 FAILED / 新指纹）
+FAILED 行 1：backend/src/cangjie_fos/services/dd_v1_requirement_service.py
+  旧指纹（上一轮 R73 清单登记）：ced2d6954d5ac1c73460c4fa19b674cb1f1803a1d7711a7ab42a1648131608b3
+  新指纹（本轮真实产物）：见下方「本轮变更文件逐件 SHA-256」段该行
+  FAILED 原因：本轮 R76-A1-01 授权域返修**改写了该服务层文件**（根因 1「绑定点复核签发授权事实
+            仍适用：授权主体仍须是该库当前登记的授权主体 ＋ 凭证签发不得早于当前授权登记时刻」
+            ＋根因 2「所有签发（显式/推导）一律沿可信 Manifest 校验授权主体」）⇒ 旧指纹失效。
+            **不是**产物缺失、**不是**校验器失效、**不是**任何失败项被改判。
+  其余 23 行 OK 项指纹与上一轮清单**逐字相同** ⇒ 上一轮（R73）清单的其余项**未被打破**。
+
+## 本轮变更文件逐件 SHA-256（重建后清单内容）
+# 重建后的 SHA256SUMS-a1-binding.txt 保留上一轮全部条目（指纹未变者逐字保留），
+# 并追加本轮新增/改写条目；**未改判任何失败项**，未改动既有轮次驱动脚本与日志。

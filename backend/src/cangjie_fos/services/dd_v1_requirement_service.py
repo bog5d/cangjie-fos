@@ -845,17 +845,22 @@ def issue_authorization_grant(
     key = _load_server_signing_key()
     lib = (library_id or "").strip()
     src = (source_ref or "").strip()
-    if db_path is not None and (not src or not lib):
+    if db_path is not None:
         # 服务端持有权威登记 ⇒ 把授权域**在签发时**解析成明确的一份并写进签名载荷。
-        # 解析不到（未登记 / 授权者不唯一 / 库非活动授权）⇒ 留空
-        # ⇒ 该凭证不可用于绑定（绑定点按「无可信授权域」拒）。
+        # R76-A1-01：**完整显式域**（库＋来源都给全）同样必须过这条可信解析 ——
+        # 旧实现在「库与来源都给全」时**整段跳过**解析 ⇒ 显式域绕过授权主体校验
+        # ⇒ 任何主体都能给任意库签出**可绑定**的凭证。
+        # 解析不到（未登记 / 授权者不唯一 / 库非活动授权 / **该主体对该库无授权证明**）
+        # ⇒ 留空 ⇒ 该凭证不可用于绑定（绑定点按「无可信授权域」拒）。
         conn = mf._connect(db_path)
         _ensure_schema(conn)
         resolved_lib, resolved_src = _resolve_signing_domain(
             conn, pid, who, lib, src,
         )
-        lib = resolved_lib or lib
-        src = resolved_src or src
+        # 解析结果**原样**采用：解析不出就留空，**不得**回落到调用方给的
+        # 未经校验的显式值（回落＝显式域绕过解析＝R76-A1-01 根因 2）。
+        lib = resolved_lib
+        src = resolved_src
     grant = {
         "grant_id": (grant_id or "").strip() or f"grant-{uuid.uuid4().hex[:16]}",
         "project_id": pid,
@@ -894,6 +899,28 @@ def _library_authorized_by(conn, library_id: str) -> str:
     except sqlite3.Error:
         return ""
     return ((row["authorized_by"] if row else "") or "").strip()
+
+
+def _library_authorized_at(conn, library_id: str) -> float | None:
+    """Manifest 授权登记里该库**当前**授权登记时刻（查无行 / 读不到 ⇒ ``None``）。
+
+    复用既有权威字段 ``dd_v1_libraries.authorized_at``（**不新建台账**）：
+    它是「这一次授权**何时**由谁给出」的既有事实 ⇒ 可用于判
+    「凭证签发于本次授权登记**之前** ⇒ 属旧授权实例的旧票」。
+    """
+    try:
+        row = conn.execute(
+            "SELECT authorized_at FROM dd_v1_libraries WHERE library_id=?",
+            (library_id,),
+        ).fetchone()
+    except sqlite3.Error:
+        return None
+    if row is None or row["authorized_at"] is None:
+        return None
+    try:
+        return float(row["authorized_at"])
+    except (TypeError, ValueError):
+        return None
 
 
 # ── Manifest 活动授权读取结果（R73-A1-01 硬门）────────────────────────────
@@ -1059,6 +1086,20 @@ def _resolve_signing_domain(
     if want_lib:
         lib = want_lib
         src = want_src or _registered_source_ref(conn, lib, project_id)
+        # R76-A1-01（授权主体与签名授权事实不匹配）：**显式**指定库同样要过
+        # **授权主体**校验。否则完整显式域（库＋来源都给全）会绕过解析 ⇒
+        # 任何签发主体都能给任意库签出**可绑定**的凭证（签出来的主体与该库的
+        # 授权主体毫无关系）。
+        # 判定用**既有权威字段**（``dd_v1_libraries.authorized_by`` ＋ 活动授权状态）：
+        # 该库当前**活动授权**的授权者必须就是本次签发主体 ``issuer``；
+        # 不成立 ⇒ 本主体对该库**无授权证明** ⇒ 该签发物**不可用于绑定**
+        # （授权域留空 ⇒ 绑定点按「无可信授权域」拒）。
+        # 未登记 / 已撤销 / 读不到的库**不在此判**（绑定点各有专属拒绝码），
+        # 避免抢在既有拒绝码前面改变既有语义。
+        if _library_authorization_state(conn, lib) == AUTH_ACTIVE:
+            registered_by = _library_authorized_by(conn, lib)
+            if registered_by and registered_by != issuer:
+                return "", ""
         return lib, src
 
     candidates = [
@@ -1146,6 +1187,38 @@ def _check_authorization_domain(
             "AUTHORIZATION_LIBRARY_STATE_UNREADABLE",
             f"读取材料库授权状态失败：{library_id}（读取失败即拒）",
         )
+
+    # ⑤ 签名授权事实**仍适用**（R76-A1-01 硬门）。
+    #    凭证签名载荷里的授权主体，必须**仍是**该库**当前**登记的授权主体
+    #    （``dd_v1_libraries.authorized_by``）⇒ 原授权被**不同主体接管**后，
+    #    旧凭证**不得复活**；且凭证签发时刻不得早于该库**当前**授权登记时刻
+    #    （``dd_v1_libraries.authorized_at``）⇒ 撤销后重新授权属于**新**授权实例，
+    #    旧实例的凭证**不得复活**。
+    #    这两项只做**否决**（fail-closed），**不**用可变登记去推断/补齐签名域
+    #    （R73 硬门 5a 仍然成立：签名域为空依旧直接拒）。
+    current_subject = _library_authorized_by(conn, library_id)
+    grant_subject = (grant.get("authorized_by") or "").strip()
+    if current_subject != grant_subject:
+        raise BindingRejected(
+            "AUTHORIZATION_SUBJECT_MISMATCH",
+            f"授权凭证的授权主体与该库当前登记的授权主体不一致："
+            f"凭证授权主体={grant_subject or '(空)'}，"
+            f"当前授权主体={current_subject or '(未登记/读不到)'}",
+        )
+    authorized_at = _library_authorized_at(conn, library_id)
+    issued_at = grant.get("issued_at")
+    if authorized_at is not None and issued_at is not None:
+        try:
+            issued_value = float(issued_at)
+        except (TypeError, ValueError):
+            issued_value = None
+        if issued_value is not None and issued_value < authorized_at:
+            raise BindingRejected(
+                "AUTHORIZATION_GRANT_STALE",
+                f"授权凭证签发于该库当前授权登记之前："
+                f"凭证签发={issued_value}，当前授权登记={authorized_at}"
+                f"（旧授权实例的凭证不得复活）",
+            )
 
 
 def bind_record_to_authorized_project(
